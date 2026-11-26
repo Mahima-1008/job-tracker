@@ -1,0 +1,30 @@
+import { Outlet } from 'react-router-dom'
+import Sidebar from './Sidebar'
+import TopNav from './TopNav'
+import { useUiStore } from '../store/useUiStore'
+
+/**
+ * Root layout for all authenticated dashboard pages.
+ * - Sidebar: fixed 256px on lg+, slide-in drawer on mobile.
+ * - TopNav: sticky 64px header above the scrollable content area.
+ * - <Outlet /> renders the matched child route page.
+ */
+export default function DashboardLayout() {
+  const { sidebarOpen, setSidebarOpen, toggleSidebar } = useUiStore()
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+
+      {/* Content area shifts right to make room for sidebar on desktop */}
+      <div className="flex flex-col lg:pl-64">
+        <TopNav onMenuClick={toggleSidebar} />
+
+        {/* Scrollable page content */}
+        <main className="flex-1 p-4 sm:p-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}
