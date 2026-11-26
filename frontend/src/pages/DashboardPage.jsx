@@ -12,6 +12,7 @@ import {
 } from '../components/common'
 import { MOCK_APPLICATIONS, MOCK_INTERVIEWS } from '../utils/mockData'
 import { cn } from '../utils/cn'
+import { useAuthStore } from '../store/useAuthStore'
 
 // ─── Mock stats ──────────────────────────────────────────────────────────────
 const STATS = [
@@ -88,6 +89,8 @@ function StatCard({ label, value, icon: Icon, trend, trendPositive, iconBg, icon
 // ─── Page ────────────────────────────────────────────────────────────────────
 export default function DashboardPage() {
   const [addModalOpen, setAddModalOpen] = useState(false)
+  const user = useAuthStore((state) => state.user)
+  const firstName = user?.name?.trim().split(/\s+/)[0] || 'there'
 
   const hour = new Date().getHours()
   const greeting =
@@ -106,7 +109,7 @@ export default function DashboardPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">
-            {greeting}, John! 👋
+            {greeting}, {firstName}! 👋
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">{today}</p>
         </div>

@@ -1,5 +1,8 @@
+import { useNavigate } from 'react-router-dom'
 import { Menu, Bell, Search, ChevronDown, User, Settings, LogOut } from 'lucide-react'
 import { Dropdown, DropdownItem, DropdownSeparator } from '../components/common'
+import { useAuthStore } from '../store/useAuthStore'
+import { getInitials } from '../utils/formatters'
 
 /**
  * Top navigation bar.
@@ -7,6 +10,16 @@ import { Dropdown, DropdownItem, DropdownSeparator } from '../components/common'
  * - Contains hamburger (mobile), search bar, notifications bell, user menu.
  */
 export default function TopNav({ onMenuClick }) {
+  const navigate = useNavigate()
+  const { user, logout } = useAuthStore()
+  const displayName = user?.name || 'User'
+  const displayEmail = user?.email || ''
+  const initials = getInitials(displayName)
+
+  const handleLogout = async () => {
+    await logout()
+    navigate('/login', { replace: true })
+  }
   return (
     <header className="sticky top-0 z-30 flex h-16 flex-shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
       {/* Left: hamburger + search */}
@@ -49,25 +62,31 @@ export default function TopNav({ onMenuClick }) {
           trigger={
             <button className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100">
               <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white select-none">
-                JD
+                {initials}
               </div>
-              <span className="hidden sm:block max-w-28 truncate">John Doe</span>
+              <span className="hidden sm:block max-w-28 truncate">{displayName}</span>
               <ChevronDown className="h-4 w-4 text-slate-400" />
             </button>
           }
         >
           {/* User info header */}
           <div className="border-b border-slate-100 px-3.5 py-3">
-            <p className="text-xs font-semibold text-slate-900">John Doe</p>
-            <p className="mt-0.5 text-xs text-slate-500">john@example.com</p>
+            <p className="text-xs font-semibold text-slate-900">{displayName}</p>
+            <p className="mt-0.5 text-xs text-slate-500">{displayEmail}</p>
           </div>
           <div className="py-1">
-            <DropdownItem icon={User}>Profile</DropdownItem>
-            <DropdownItem icon={Settings}>Settings</DropdownItem>
+            <DropdownItem icon={User} onClick={() => navigate('/settings')}>
+              Profile
+            </DropdownItem>
+            <DropdownItem icon={Settings} onClick={() => navigate('/settings')}>
+              Settings
+            </DropdownItem>
           </div>
           <DropdownSeparator />
           <div className="py-1">
-            <DropdownItem icon={LogOut} danger>Sign Out</DropdownItem>
+            <DropdownItem icon={LogOut} danger onClick={handleLogout}>
+              Sign Out
+            </DropdownItem>
           </div>
         </Dropdown>
       </div>

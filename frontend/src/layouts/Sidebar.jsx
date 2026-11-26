@@ -2,6 +2,8 @@ import { NavLink } from 'react-router-dom'
 import { X, Briefcase } from 'lucide-react'
 import { NAV_ITEMS } from '../utils/constants'
 import { cn } from '../utils/cn'
+import { useAuthStore } from '../store/useAuthStore'
+import { getInitials } from '../utils/formatters'
 
 /**
  * Sidebar navigation component.
@@ -10,6 +12,10 @@ import { cn } from '../utils/cn'
  * - Closes on nav item click (mobile) or backdrop click.
  */
 export default function Sidebar({ isOpen, onClose }) {
+  const user = useAuthStore((state) => state.user)
+  const displayName = user?.name || 'User'
+  const displayEmail = user?.email || ''
+  const initials = getInitials(displayName)
   return (
     <>
       {/* Mobile backdrop overlay */}
@@ -73,15 +79,15 @@ export default function Sidebar({ isOpen, onClose }) {
           </ul>
         </nav>
 
-        {/* User stub — replaced with real auth in Phase 2 */}
+        {/* Authenticated user summary */}
         <div className="flex-shrink-0 border-t border-slate-800 px-4 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white select-none">
-              JD
+              {initials}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-white">John Doe</p>
-              <p className="truncate text-xs text-slate-400">john@example.com</p>
+              <p className="truncate text-sm font-medium text-white">{displayName}</p>
+              <p className="truncate text-xs text-slate-400">{displayEmail}</p>
             </div>
           </div>
         </div>
