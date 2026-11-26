@@ -23,6 +23,12 @@ export function errorHandler(err, _req, res, _next) {
     message = `An account with this ${duplicateField} already exists`;
   }
 
+  // Handle Mongoose invalid ObjectId CastError
+  if (err.name === 'CastError') {
+    statusCode = 400;
+    message = `Invalid ${err.path || 'resource'} ID`;
+  }
+
   // Handle Mongoose validation errors
   if (err.name === 'ValidationError') {
     statusCode = 400;

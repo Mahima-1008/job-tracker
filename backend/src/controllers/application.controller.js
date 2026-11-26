@@ -1,0 +1,231 @@
+import mongoose from 'mongoose';
+import { z } from 'zod';
+import {
+  APPLICATION_STATUSES,
+  EMPLOYMENT_TYPES,
+  JobApplication,
+} from '../models/JobApplication.js';
+import { ApiError } from '../utils/ApiError.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
+
+const optionalUrlSchema = z
+  .string()
+  .trim()
+  .max(500, 'Job URL must be at most 500 characters')
+  .refine(
+    (val) => !val || /^https?:\/\/.+/i.test(val),
+    'Job URL must start with http:// or https://'
+  )
+  .optional()
+  .default('');
+
+export const createApplicationSchema = z.object({
+  companyName: z
+    .string({ required_error: 'Company name is required' })
+    .trim()
+    .min(1, 'Company name is required')
+    .max(120, 'Company name must be at most 120 characters'),
+  jobTitle: z
+    .string({ required_error: 'Job title is required' })
+    .trim()
+    .min(1, 'Job title is required')
+    .max(120, 'Job title must be at most 120 characters'),
+  jobDescription: z
+    .string()
+    .trim()
+    .max(5000, 'Job description must be at most 5000 characters')
+    .optional()
+    .default(''),
+  jobUrl: optionalUrlSchema,
+  location: z
+    .string()
+    .trim()
+    .max(120, 'Location must be at most 120 characters')
+    .optional()
+    .default(''),
+  employmentType: z.enum(EMPLOYMENT_TYPES).optional().default('Full-time'),
+  salary: z
+    .string()
+    .trim()
+    .max(80, 'Salary must be at most 80 characters')
+    .optional()
+    .default(''),
+  applicationDate: z.coerce.date().optional(),
+  status: z.enum(APPLICATION_STATUSES).optional().default('Applied'),
+  notes: z
+    .string()
+    .trim()
+    .max(3000, 'Notes must be at most 3000 characters')
+    .optional()
+    .default(''),
+});
+
+export const updateApplicationSchema = createApplicationSchema.partial().refine(
+  (data) => Object.keys(data).length > 0,
+  { message: 'At least one field must be provided for update' }
+);
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function assertValidObjectId(id) {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new ApiError(400, 'Invalid application ID');
+  }
+}
+
+/**
+ * POST /api/applications
+ */
+export const createApplication = asyncHandler(async (req, res) => {
+  const application = await JobApplication.create({
+    ...req.body,
+    userId: req.user._id,
+  });
+
+  res.status(201).json({
+    success: true,
+    message: 'Application created successfully',
+    data: { application },
+  });
+});
+
+/**
+ * GET /api/applications
+ * Supports pagination (page, limit), search (companyName/jobTitle), status filter, and sort (newest/oldest).
+ */
+export const getApplications = asyncHandler(async (req, res) => {
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
+  const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+  const status = typeof req.query.status === 'string' ? req.query.status.trim() : '';
+  const sortParam = req.query.sort === 'oldest' ? 'oldest' : 'newest';
+
+  if (status && !APPLICATION_STATUSES.includes(status)) {
+    throw new ApiError(400, 'Invalid status filter');
+  }
+
+  const filter = { userId: req.user._id };
+
+  if (status) {
+    filter.status = status;
+  }
+
+  if (search) {
+    const regex = new RegExp(escapeRegex(search), 'i');
+    filter.$or = [{ companyName: regex }, { jobTitle: regex }];
+  }
+
+  const sortOrder =
+    sortParam === 'oldest'
+      ? { applicationDate: 1, createdAt: 1 }
+      : { applicationDate: -1, createdAt: -1 };
+
+  const skip = (page - 1) * limit;
+
+  const [applications, total, statusBuckets] = await Promise.all([
+    JobApplication.find(filter).sort(sortOrder).skip(skip).limit(limit),
+    JobApplication.countDocuments(filter),
+    JobApplication.aggregate([
+      { $match: { userId: req.user._id } },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]),
+  ]);
+
+  const stats = {
+    total: 0,
+    Applied: 0,
+    Interview: 0,
+    Assessment: 0,
+    Offer: 0,
+    Rejected: 0,
+    Withdrawn: 0,
+  };
+
+  for (const bucket of statusBuckets) {
+    if (bucket._id in stats) {
+      stats[bucket._id] = bucket.count;
+    }
+    stats.total += bucket.count;
+  }
+
+  res.status(200).json({
+    success: true,
+    data: {
+      applications,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+      stats,
+    },
+  });
+});
+
+/**
+ * GET /api/applications/:id
+ */
+export const getApplicationById = asyncHandler(async (req, res) => {
+  assertValidObjectId(req.params.id);
+
+  const application = await JobApplication.findOne({
+    _id: req.params.id,
+    userId: req.user._id,
+  });
+
+  if (!application) {
+    throw new ApiError(404, 'Application not found');
+  }
+
+  res.status(200).json({
+    success: true,
+    data: { application },
+  });
+});
+
+/**
+ * PUT /api/applications/:id
+ */
+export const updateApplication = asyncHandler(async (req, res) => {
+  assertValidObjectId(req.params.id);
+
+  const application = await JobApplication.findOneAndUpdate(
+    { _id: req.params.id, userId: req.user._id },
+    { $set: req.body },
+    { new: true, runValidators: true }
+  );
+
+  if (!application) {
+    throw new ApiError(404, 'Application not found');
+  }
+
+  res.status(200).json({
+    success: true,
+    message: 'Application updated successfully',
+    data: { application },
+  });
+});
+
+/**
+ * DELETE /api/applications/:id
+ */
+export const deleteApplication = asyncHandler(async (req, res) => {
+  assertValidObjectId(req.params.id);
+
+  const application = await JobApplication.findOneAndDelete({
+    _id: req.params.id,
+    userId: req.user._id,
+  });
+
+  if (!application) {
+    throw new ApiError(404, 'Application not found');
+  }
+
+  res.status(200).json({
+    success: true,
+    message: 'Application deleted successfully',
+  });
+});

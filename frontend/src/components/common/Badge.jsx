@@ -15,21 +15,20 @@ const COLOR_MAP = {
 
 /** Map application status → { color, label } */
 export const STATUS_BADGE_MAP = {
-  saved:      { color: 'slate',   label: 'Saved' },
-  applied:    { color: 'blue',    label: 'Applied' },
-  assessment: { color: 'amber',   label: 'Assessment' },
-  interview:  { color: 'indigo',  label: 'Interview' },
-  offer:      { color: 'emerald', label: 'Offer' },
-  rejected:   { color: 'red',     label: 'Rejected' },
-  withdrawn:  { color: 'slate',   label: 'Withdrawn' },
+  Applied:    { color: 'blue',    label: 'Applied' },
+  Assessment: { color: 'amber',   label: 'Assessment' },
+  Interview:  { color: 'indigo',  label: 'Interview' },
+  Offer:      { color: 'emerald', label: 'Offer' },
+  Rejected:   { color: 'red',     label: 'Rejected' },
+  Withdrawn:  { color: 'slate',   label: 'Withdrawn' },
 }
 
-/** Map job type → { color, label } */
+/** Map employment type → { color, label } */
 export const JOB_TYPE_BADGE_MAP = {
-  'full-time':  { color: 'indigo',  label: 'Full-time' },
-  internship:   { color: 'purple',  label: 'Internship' },
-  'part-time':  { color: 'orange',  label: 'Part-time' },
-  contract:     { color: 'amber',   label: 'Contract' },
+  'Full-time':  { color: 'indigo',  label: 'Full-time' },
+  Internship:   { color: 'purple',  label: 'Internship' },
+  'Part-time':  { color: 'orange',  label: 'Part-time' },
+  Contract:     { color: 'amber',   label: 'Contract' },
 }
 
 /** Map interview round type → { color, label } */

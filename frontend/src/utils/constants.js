@@ -19,20 +19,19 @@ export const NAV_ITEMS = [
 ]
 
 export const APPLICATION_STATUSES = [
-  { value: 'saved',      label: 'Saved' },
-  { value: 'applied',    label: 'Applied' },
-  { value: 'assessment', label: 'Assessment' },
-  { value: 'interview',  label: 'Interview' },
-  { value: 'offer',      label: 'Offer' },
-  { value: 'rejected',   label: 'Rejected' },
-  { value: 'withdrawn',  label: 'Withdrawn' },
+  { value: 'Applied',    label: 'Applied' },
+  { value: 'Assessment', label: 'Assessment' },
+  { value: 'Interview',  label: 'Interview' },
+  { value: 'Offer',      label: 'Offer' },
+  { value: 'Rejected',   label: 'Rejected' },
+  { value: 'Withdrawn',  label: 'Withdrawn' },
 ]
 
-export const JOB_TYPES = [
-  { value: 'full-time',  label: 'Full-time' },
-  { value: 'internship', label: 'Internship' },
-  { value: 'part-time',  label: 'Part-time' },
-  { value: 'contract',   label: 'Contract' },
+export const EMPLOYMENT_TYPES = [
+  { value: 'Full-time',  label: 'Full-time' },
+  { value: 'Internship', label: 'Internship' },
+  { value: 'Part-time',  label: 'Part-time' },
+  { value: 'Contract',   label: 'Contract' },
 ]
 
 export const INTERVIEW_ROUND_TYPES = [

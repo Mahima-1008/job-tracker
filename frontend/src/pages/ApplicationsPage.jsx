@@ -1,50 +1,132 @@
-import { useState } from 'react'
-import { Plus, Search, Briefcase } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
 import {
-  Button, Badge, EmptyState,
-  Table, TableHead, Th, TableBody, Tr, Td,
-  STATUS_BADGE_MAP, JOB_TYPE_BADGE_MAP,
+  AlertCircle,
+  Briefcase,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from 'lucide-react'
+import {
+  Badge,
+  Button,
+  EmptyState,
+  JOB_TYPE_BADGE_MAP,
+  LoadingSpinner,
+  STATUS_BADGE_MAP,
+  Table,
+  TableBody,
+  TableHead,
+  Td,
+  Th,
+  Tr,
 } from '../components/common'
-import { MOCK_APPLICATIONS } from '../utils/mockData'
+import ApplicationFormModal from '../components/applications/ApplicationFormModal'
+import DeleteConfirmModal from '../components/applications/DeleteConfirmModal'
+import { useDebounce } from '../hooks/useDebounce'
+import { getApplications } from '../services/application.service'
+import { APPLICATION_STATUSES } from '../utils/constants'
+import { formatDate } from '../utils/formatters'
 
-const STATUS_OPTIONS = [
-  { value: '', label: 'All Statuses' },
-  { value: 'saved',      label: 'Saved' },
-  { value: 'applied',    label: 'Applied' },
-  { value: 'assessment', label: 'Assessment' },
-  { value: 'interview',  label: 'Interview' },
-  { value: 'offer',      label: 'Offer' },
-  { value: 'rejected',   label: 'Rejected' },
-  { value: 'withdrawn',  label: 'Withdrawn' },
-]
-
-const TYPE_OPTIONS = [
-  { value: '', label: 'All Types' },
-  { value: 'full-time',  label: 'Full-time' },
-  { value: 'internship', label: 'Internship' },
-  { value: 'part-time',  label: 'Part-time' },
-  { value: 'contract',   label: 'Contract' },
-]
-
-const PRIORITY_STYLES = {
-  high:   'text-red-600',
-  medium: 'text-amber-600',
-  low:    'text-slate-400',
-}
+const PAGE_LIMIT = 10
 
 export default function ApplicationsPage() {
-  const [search, setSearch]           = useState('')
-  const [statusFilter, setStatus]     = useState('')
-  const [typeFilter, setType]         = useState('')
-
-  const filtered = MOCK_APPLICATIONS.filter((app) => {
-    const q = search.toLowerCase()
-    return (
-      (!q || app.company.toLowerCase().includes(q) || app.role.toLowerCase().includes(q)) &&
-      (!statusFilter || app.status === statusFilter) &&
-      (!typeFilter   || app.jobType === typeFilter)
-    )
+  const [applications, setApplications] = useState([])
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_LIMIT,
+    total: 0,
+    totalPages: 1,
   })
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [sortOrder, setSortOrder] = useState('newest')
+  const [page, setPage] = useState(1)
+
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [successMsg, setSuccessMsg] = useState(null)
+
+  const [formModalOpen, setFormModalOpen] = useState(false)
+  const [editingApp, setEditingApp] = useState(null)
+  const [deletingApp, setDeletingApp] = useState(null)
+
+  const debouncedSearch = useDebounce(search, 300)
+
+  const loadApplications = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const params = {
+        page,
+        limit: PAGE_LIMIT,
+        sort: sortOrder,
+      }
+      if (debouncedSearch.trim()) params.search = debouncedSearch.trim()
+      if (statusFilter) params.status = statusFilter
+
+      const res = await getApplications(params)
+      setApplications(res.data?.applications || [])
+      setPagination(
+        res.data?.pagination || {
+          page: 1,
+          limit: PAGE_LIMIT,
+          total: 0,
+          totalPages: 1,
+        }
+      )
+    } catch (err) {
+      setError(
+        err?.response?.data?.message || 'Failed to load applications. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }, [page, sortOrder, debouncedSearch, statusFilter])
+
+  useEffect(() => {
+    loadApplications()
+  }, [loadApplications])
+
+  // Reset to page 1 whenever filters/search/sort change
+  useEffect(() => {
+    setPage(1)
+  }, [debouncedSearch, statusFilter, sortOrder])
+
+  // Auto-dismiss success banner
+  useEffect(() => {
+    if (!successMsg) return
+    const timer = setTimeout(() => setSuccessMsg(null), 4000)
+    return () => clearTimeout(timer)
+  }, [successMsg])
+
+  const openAddModal = () => {
+    setEditingApp(null)
+    setFormModalOpen(true)
+  }
+
+  const openEditModal = (app) => {
+    setEditingApp(app)
+    setFormModalOpen(true)
+  }
+
+  const handleSaved = (message) => {
+    setSuccessMsg(message)
+    loadApplications()
+  }
+
+  const handleDeleted = (message) => {
+    setSuccessMsg(message)
+    if (applications.length === 1 && page > 1) {
+      setPage((p) => p - 1)
+    } else {
+      loadApplications()
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -53,13 +135,31 @@ export default function ApplicationsPage() {
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-semibold text-slate-900">Applications</h1>
           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-            {filtered.length}
+            {pagination.total}
           </span>
         </div>
-        <Button icon={Plus}>Add Application</Button>
+        <Button icon={Plus} onClick={openAddModal}>
+          Add Application
+        </Button>
       </div>
 
-      {/* Filters */}
+      {/* Success Banner */}
+      {successMsg && (
+        <div className="flex items-center justify-between gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+          <button
+            onClick={() => setSuccessMsg(null)}
+            className="text-xs font-medium text-emerald-800 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Search, Filter & Sort Controls */}
       <div className="flex flex-wrap gap-3">
         <div className="relative min-w-52 flex-1">
           <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
@@ -67,81 +167,201 @@ export default function ApplicationsPage() {
           </div>
           <input
             type="text"
-            placeholder="Search company or role..."
+            placeholder="Search by company or job title..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           />
         </div>
+
         <select
           value={statusFilter}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          aria-label="Filter by status"
           className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
         >
-          {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          <option value="">All Statuses</option>
+          {APPLICATION_STATUSES.map((s) => (
+            <option key={s.value} value={s.value}>{s.label}</option>
+          ))}
         </select>
+
         <select
-          value={typeFilter}
-          onChange={(e) => setType(e.target.value)}
+          value={sortOrder}
+          onChange={(e) => setSortOrder(e.target.value)}
+          aria-label="Sort by application date"
           className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
         >
-          {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
         </select>
       </div>
 
-      {/* Table */}
+      {/* Table Card */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="py-16">
+            <LoadingSpinner size="lg" text="Loading applications..." />
+          </div>
+        ) : error ? (
+          <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
+            <AlertCircle className="h-8 w-8 text-red-500" />
+            <p className="text-sm font-medium text-slate-800">{error}</p>
+            <Button size="sm" variant="secondary" onClick={loadApplications}>
+              Try Again
+            </Button>
+          </div>
+        ) : applications.length === 0 ? (
           <EmptyState
             icon={Briefcase}
-            title="No applications found"
-            description="Try adjusting your filters, or add your first application."
+            title={
+              debouncedSearch || statusFilter
+                ? 'No matching applications'
+                : 'No applications yet'
+            }
+            description={
+              debouncedSearch || statusFilter
+                ? 'Try clearing your search or status filter.'
+                : 'Start tracking your job search by adding your first application.'
+            }
             actionLabel="Add Application"
             actionIcon={Plus}
-            onAction={() => {}}
+            onAction={openAddModal}
             className="rounded-none border-0"
           />
         ) : (
-          <Table>
-            <TableHead>
-              <Th>Company</Th>
-              <Th>Role</Th>
-              <Th className="hidden md:table-cell">Type</Th>
-              <Th>Status</Th>
-              <Th className="hidden lg:table-cell">Work Mode</Th>
-              <Th className="hidden sm:table-cell">Applied</Th>
-              <Th className="hidden md:table-cell">Priority</Th>
-            </TableHead>
-            <TableBody>
-              {filtered.map((app) => {
-                const s = STATUS_BADGE_MAP[app.status]   ?? { color: 'slate', label: app.status }
-                const t = JOB_TYPE_BADGE_MAP[app.jobType] ?? { color: 'slate', label: app.jobType }
-                return (
-                  <Tr key={app.id} onClick={() => {}}>
-                    <Td className="font-medium text-slate-900">{app.company}</Td>
-                    <Td className="max-w-48 truncate text-slate-600">{app.role}</Td>
-                    <Td className="hidden md:table-cell">
-                      <Badge color={t.color}>{t.label}</Badge>
-                    </Td>
-                    <Td>
-                      <Badge color={s.color}>{s.label}</Badge>
-                    </Td>
-                    <Td className="hidden lg:table-cell capitalize text-slate-500">
-                      {app.workMode}
-                    </Td>
-                    <Td className="hidden sm:table-cell text-slate-500">{app.appliedAt}</Td>
-                    <Td className="hidden md:table-cell">
-                      <span className={`text-xs font-medium ${PRIORITY_STYLES[app.priority] ?? 'text-slate-400'}`}>
-                        {app.priority.charAt(0).toUpperCase() + app.priority.slice(1)}
-                      </span>
-                    </Td>
-                  </Tr>
-                )
-              })}
-            </TableBody>
-          </Table>
+          <>
+            <Table>
+              <TableHead>
+                <Th>Company</Th>
+                <Th>Job Title</Th>
+                <Th className="hidden md:table-cell">Type</Th>
+                <Th>Status</Th>
+                <Th className="hidden lg:table-cell">Location</Th>
+                <Th className="hidden xl:table-cell">Salary</Th>
+                <Th className="hidden sm:table-cell">Applied</Th>
+                <Th className="text-right">Actions</Th>
+              </TableHead>
+              <TableBody>
+                {applications.map((app) => {
+                  const statusBadge = STATUS_BADGE_MAP[app.status] ?? {
+                    color: 'slate',
+                    label: app.status,
+                  }
+                  const typeBadge = JOB_TYPE_BADGE_MAP[app.employmentType] ?? {
+                    color: 'slate',
+                    label: app.employmentType,
+                  }
+
+                  return (
+                    <Tr key={app._id}>
+                      <Td className="font-medium text-slate-900">
+                        <div className="flex items-center gap-1.5">
+                          <span>{app.companyName}</span>
+                          {app.jobUrl && (
+                            <a
+                              href={app.jobUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Open job posting"
+                              className="text-slate-400 hover:text-indigo-600"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                          )}
+                        </div>
+                      </Td>
+                      <Td className="max-w-48 truncate text-slate-600">{app.jobTitle}</Td>
+                      <Td className="hidden md:table-cell">
+                        <Badge color={typeBadge.color}>{typeBadge.label}</Badge>
+                      </Td>
+                      <Td>
+                        <Badge color={statusBadge.color}>{statusBadge.label}</Badge>
+                      </Td>
+                      <Td className="hidden lg:table-cell text-slate-500">
+                        {app.location || '—'}
+                      </Td>
+                      <Td className="hidden xl:table-cell text-slate-500">
+                        {app.salary || '—'}
+                      </Td>
+                      <Td className="hidden sm:table-cell text-slate-500">
+                        {formatDate(app.applicationDate)}
+                      </Td>
+                      <Td className="text-right">
+                        <div className="inline-flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(app)}
+                            title="Edit application"
+                            aria-label={`Edit ${app.companyName}`}
+                            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingApp(app)}
+                            title="Delete application"
+                            aria-label={`Delete ${app.companyName}`}
+                            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </Td>
+                    </Tr>
+                  )
+                })}
+              </TableBody>
+            </Table>
+
+            {/* Pagination Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+              <span>
+                Page <strong className="text-slate-700">{pagination.page}</strong> of{' '}
+                <strong className="text-slate-700">{pagination.totalPages}</strong> ·{' '}
+                {pagination.total} total
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="xs"
+                  variant="secondary"
+                  icon={ChevronLeft}
+                  disabled={pagination.page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="xs"
+                  variant="secondary"
+                  disabled={pagination.page >= pagination.totalPages}
+                  onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
+                >
+                  Next
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+          </>
         )}
       </div>
+
+      {/* Add / Edit Modal */}
+      <ApplicationFormModal
+        isOpen={formModalOpen}
+        onClose={() => setFormModalOpen(false)}
+        initialData={editingApp}
+        onSaved={handleSaved}
+      />
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={Boolean(deletingApp)}
+        onClose={() => setDeletingApp(null)}
+        application={deletingApp}
+        onDeleted={handleDeleted}
+      />
     </div>
   )
 }

@@ -1,77 +1,45 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Briefcase, Clock, Calendar, Trophy,
-  Plus, ArrowRight, Video,
+  Briefcase,
+  Clock,
+  Calendar,
+  Trophy,
+  Plus,
+  ArrowRight,
+  Video,
+  AlertCircle,
+  CheckCircle2,
 } from 'lucide-react'
 import {
-  Card, Badge, Button, Modal, Input,
-  Table, TableHead, Th, TableBody, Tr, Td,
-  STATUS_BADGE_MAP, JOB_TYPE_BADGE_MAP, ROUND_TYPE_BADGE_MAP,
+  Card,
+  Badge,
+  Button,
+  Table,
+  TableHead,
+  Th,
+  TableBody,
+  Tr,
+  Td,
+  STATUS_BADGE_MAP,
+  ROUND_TYPE_BADGE_MAP,
   EmptyState,
+  LoadingSpinner,
 } from '../components/common'
-import { MOCK_APPLICATIONS, MOCK_INTERVIEWS } from '../utils/mockData'
+import ApplicationFormModal from '../components/applications/ApplicationFormModal'
+import { getApplications } from '../services/application.service'
+import { MOCK_INTERVIEWS } from '../utils/mockData'
+import { formatDate } from '../utils/formatters'
 import { cn } from '../utils/cn'
 import { useAuthStore } from '../store/useAuthStore'
 
-// ─── Mock stats ──────────────────────────────────────────────────────────────
-const STATS = [
-  {
-    label: 'Total Applied',
-    value: 24,
-    icon: Briefcase,
-    trend: '+3 this week',
-    trendPositive: true,
-    iconBg: 'bg-indigo-50',
-    iconColor: 'text-indigo-600',
-  },
-  {
-    label: 'In Progress',
-    value: 8,
-    icon: Clock,
-    trend: '5 awaiting response',
-    trendPositive: null,
-    iconBg: 'bg-amber-50',
-    iconColor: 'text-amber-600',
-  },
-  {
-    label: 'Interviews',
-    value: 3,
-    icon: Calendar,
-    trend: '2 this week',
-    trendPositive: true,
-    iconBg: 'bg-emerald-50',
-    iconColor: 'text-emerald-600',
-  },
-  {
-    label: 'Offers',
-    value: 1,
-    icon: Trophy,
-    trend: 'Decision pending',
-    trendPositive: null,
-    iconBg: 'bg-green-50',
-    iconColor: 'text-green-600',
-  },
-]
-
-// ─── Stat Card ───────────────────────────────────────────────────────────────
-function StatCard({ label, value, icon: Icon, trend, trendPositive, iconBg, iconColor }) {
+function StatCard({ label, value, icon: Icon, iconBg, iconColor }) {
   return (
     <Card>
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-slate-500">{label}</p>
           <p className="mt-1.5 text-3xl font-bold tracking-tight text-slate-900">{value}</p>
-          {trend && (
-            <p
-              className={cn(
-                'mt-1.5 text-xs',
-                trendPositive === true ? 'text-emerald-600' : 'text-slate-500'
-              )}
-            >
-              {trend}
-            </p>
-          )}
         </div>
         <div
           className={cn(
@@ -86,9 +54,20 @@ function StatCard({ label, value, icon: Icon, trend, trendPositive, iconBg, icon
   )
 }
 
-// ─── Page ────────────────────────────────────────────────────────────────────
 export default function DashboardPage() {
   const [addModalOpen, setAddModalOpen] = useState(false)
+  const [recentApps, setRecentApps] = useState([])
+  const [stats, setStats] = useState({
+    total: 0,
+    Applied: 0,
+    Assessment: 0,
+    Interview: 0,
+    Offer: 0,
+  })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [successMsg, setSuccessMsg] = useState(null)
+
   const user = useAuthStore((state) => state.user)
   const firstName = user?.name?.trim().split(/\s+/)[0] || 'there'
 
@@ -101,15 +80,70 @@ export default function DashboardPage() {
     day: 'numeric',
   })
 
-  const recentApps = MOCK_APPLICATIONS.slice(0, 5)
+  const loadDashboard = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await getApplications({ page: 1, limit: 5, sort: 'newest' })
+      setRecentApps(res.data?.applications || [])
+      if (res.data?.stats) {
+        setStats(res.data.stats)
+      }
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to load dashboard data')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadDashboard()
+  }, [loadDashboard])
+
+  useEffect(() => {
+    if (!successMsg) return
+    const timer = setTimeout(() => setSuccessMsg(null), 4000)
+    return () => clearTimeout(timer)
+  }, [successMsg])
+
+  const statCards = [
+    {
+      label: 'Total Applications',
+      value: stats.total,
+      icon: Briefcase,
+      iconBg: 'bg-indigo-50',
+      iconColor: 'text-indigo-600',
+    },
+    {
+      label: 'In Progress',
+      value: stats.Applied + stats.Assessment,
+      icon: Clock,
+      iconBg: 'bg-amber-50',
+      iconColor: 'text-amber-600',
+    },
+    {
+      label: 'Interviews',
+      value: stats.Interview,
+      icon: Calendar,
+      iconBg: 'bg-emerald-50',
+      iconColor: 'text-emerald-600',
+    },
+    {
+      label: 'Offers',
+      value: stats.Offer,
+      icon: Trophy,
+      iconBg: 'bg-green-50',
+      iconColor: 'text-green-600',
+    },
+  ]
 
   return (
     <div className="space-y-6">
-      {/* ── Page header ── */}
+      {/* Page header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">
-            {greeting}, {firstName}! 👋
+            {greeting}, {firstName}!
           </h1>
           <p className="mt-0.5 text-sm text-slate-500">{today}</p>
         </div>
@@ -118,16 +152,23 @@ export default function DashboardPage() {
         </Button>
       </div>
 
-      {/* ── Stats cards ── */}
+      {successMsg && (
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
+          <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+          <span>{successMsg}</span>
+        </div>
+      )}
+
+      {/* Stats cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {STATS.map((stat) => (
+        {statCards.map((stat) => (
           <StatCard key={stat.label} {...stat} />
         ))}
       </div>
 
-      {/* ── Two-column section ── */}
+      {/* Two-column section */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-        {/* Recent Applications — 3 / 5 */}
+        {/* Recent Applications */}
         <div className="lg:col-span-3">
           <Card noPadding>
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
@@ -139,33 +180,64 @@ export default function DashboardPage() {
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <Table>
-              <TableHead>
-                <Th>Company</Th>
-                <Th>Role</Th>
-                <Th>Status</Th>
-                <Th className="hidden sm:table-cell">Applied</Th>
-              </TableHead>
-              <TableBody>
-                {recentApps.map((app) => {
-                  const s = STATUS_BADGE_MAP[app.status] ?? { color: 'slate', label: app.status }
-                  return (
-                    <Tr key={app.id}>
-                      <Td className="font-medium text-slate-900">{app.company}</Td>
-                      <Td className="max-w-40 truncate text-slate-600">{app.role}</Td>
-                      <Td>
-                        <Badge color={s.color}>{s.label}</Badge>
-                      </Td>
-                      <Td className="hidden sm:table-cell text-slate-500">{app.appliedAt}</Td>
-                    </Tr>
-                  )
-                })}
-              </TableBody>
-            </Table>
+
+            {loading ? (
+              <div className="py-12">
+                <LoadingSpinner size="md" text="Loading recent applications..." />
+              </div>
+            ) : error ? (
+              <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+                <AlertCircle className="h-6 w-6 text-red-500" />
+                <p className="text-sm text-slate-600">{error}</p>
+                <Button size="xs" variant="secondary" onClick={loadDashboard}>
+                  Retry
+                </Button>
+              </div>
+            ) : recentApps.length === 0 ? (
+              <div className="p-5">
+                <EmptyState
+                  icon={Briefcase}
+                  title="No applications yet"
+                  description="Add your first job or internship application to see it here."
+                  actionLabel="Add Application"
+                  actionIcon={Plus}
+                  onAction={() => setAddModalOpen(true)}
+                />
+              </div>
+            ) : (
+              <Table>
+                <TableHead>
+                  <Th>Company</Th>
+                  <Th>Role</Th>
+                  <Th>Status</Th>
+                  <Th className="hidden sm:table-cell">Applied</Th>
+                </TableHead>
+                <TableBody>
+                  {recentApps.map((app) => {
+                    const s = STATUS_BADGE_MAP[app.status] ?? {
+                      color: 'slate',
+                      label: app.status,
+                    }
+                    return (
+                      <Tr key={app._id}>
+                        <Td className="font-medium text-slate-900">{app.companyName}</Td>
+                        <Td className="max-w-40 truncate text-slate-600">{app.jobTitle}</Td>
+                        <Td>
+                          <Badge color={s.color}>{s.label}</Badge>
+                        </Td>
+                        <Td className="hidden sm:table-cell text-slate-500">
+                          {formatDate(app.applicationDate)}
+                        </Td>
+                      </Tr>
+                    )
+                  })}
+                </TableBody>
+              </Table>
+            )}
           </Card>
         </div>
 
-        {/* Upcoming Interviews — 2 / 5 */}
+        {/* Upcoming Interviews */}
         <div className="lg:col-span-2">
           <Card noPadding>
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
@@ -222,59 +294,15 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ── Add Application Modal ── */}
-      <Modal
+      {/* Add Application Modal */}
+      <ApplicationFormModal
         isOpen={addModalOpen}
         onClose={() => setAddModalOpen(false)}
-        title="Add Application"
-        size="lg"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setAddModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={() => setAddModalOpen(false)}>Save Application</Button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Input label="Company Name" placeholder="e.g. Google" required />
-            <Input label="Job Title" placeholder="e.g. Software Engineer" required />
-          </div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-slate-700">Job Type</label>
-              <select className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                <option value="full-time">Full-time</option>
-                <option value="internship">Internship</option>
-                <option value="part-time">Part-time</option>
-                <option value="contract">Contract</option>
-              </select>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-slate-700">Status</label>
-              <select className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
-                <option value="saved">Saved</option>
-                <option value="applied">Applied</option>
-                <option value="assessment">Assessment</option>
-                <option value="interview">Interview</option>
-                <option value="offer">Offer</option>
-              </select>
-            </div>
-          </div>
-          <Input label="Job URL" placeholder="https://..." type="url" />
-          <Input label="Location" placeholder="e.g. San Francisco, CA or Remote" />
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-slate-700">Notes</label>
-            <textarea
-              rows={3}
-              placeholder="Any notes about this application..."
-              className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
-        </div>
-      </Modal>
+        onSaved={(message) => {
+          setSuccessMsg(message)
+          loadDashboard()
+        }}
+      />
     </div>
   )
 }
