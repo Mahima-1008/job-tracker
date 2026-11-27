@@ -28,7 +28,7 @@ import {
 } from '../components/common'
 import ApplicationFormModal from '../components/applications/ApplicationFormModal'
 import { getApplications } from '../services/application.service'
-import { MOCK_INTERVIEWS } from '../utils/mockData'
+import { getInterviews } from '../services/interview.service'
 import { formatDate } from '../utils/formatters'
 import { cn } from '../utils/cn'
 import { useAuthStore } from '../store/useAuthStore'
@@ -57,6 +57,7 @@ function StatCard({ label, value, icon: Icon, iconBg, iconColor }) {
 export default function DashboardPage() {
   const [addModalOpen, setAddModalOpen] = useState(false)
   const [recentApps, setRecentApps] = useState([])
+  const [upcomingInterviews, setUpcomingInterviews] = useState([])
   const [stats, setStats] = useState({
     total: 0,
     Applied: 0,
@@ -84,10 +85,15 @@ export default function DashboardPage() {
     setLoading(true)
     setError(null)
     try {
-      const res = await getApplications({ page: 1, limit: 5, sort: 'newest' })
-      setRecentApps(res.data?.applications || [])
-      if (res.data?.stats) {
-        setStats(res.data.stats)
+      const todayIso = new Date().toISOString().slice(0, 10)
+      const [appRes, interviewRes] = await Promise.all([
+        getApplications({ page: 1, limit: 5, sort: 'newest' }),
+        getInterviews({ from: todayIso }),
+      ])
+      setRecentApps(appRes.data?.applications || [])
+      setUpcomingInterviews((interviewRes.data?.interviews || []).slice(0, 5))
+      if (appRes.data?.stats) {
+        setStats(appRes.data.stats)
       }
     } catch (err) {
       setError(err?.response?.data?.message || 'Failed to load dashboard data')
@@ -249,7 +255,7 @@ export default function DashboardPage() {
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            {MOCK_INTERVIEWS.length === 0 ? (
+            {upcomingInterviews.length === 0 ? (
               <div className="p-5">
                 <EmptyState
                   icon={Calendar}
@@ -259,25 +265,35 @@ export default function DashboardPage() {
               </div>
             ) : (
               <ul className="divide-y divide-slate-100">
-                {MOCK_INTERVIEWS.map((iv) => {
+                {upcomingInterviews.map((iv) => {
+                  const app = typeof iv.applicationId === 'object' ? iv.applicationId : null
                   const r =
-                    ROUND_TYPE_BADGE_MAP[iv.roundType] ?? { color: 'slate', label: iv.roundType }
+                    ROUND_TYPE_BADGE_MAP[iv.interviewType] ?? {
+                      color: 'slate',
+                      label: iv.interviewType,
+                    }
                   return (
-                    <li key={iv.id} className="px-5 py-4">
+                    <li key={iv._id} className="px-5 py-4">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-medium text-slate-900">
-                            {iv.company}
+                            {app?.companyName || iv.interviewTitle}
                           </p>
-                          <p className="truncate text-xs text-slate-500">{iv.role}</p>
+                          <p className="truncate text-xs text-slate-500">
+                            {app?.jobTitle || iv.interviewTitle}
+                          </p>
                           <div className="mt-2">
                             <Badge color={r.color}>{r.label}</Badge>
                           </div>
-                          <p className="mt-1.5 text-xs text-slate-500">{iv.scheduledAt}</p>
+                          <p className="mt-1.5 text-xs text-slate-500">
+                            {formatDate(iv.interviewDate)} · {iv.startTime}–{iv.endTime}
+                          </p>
                         </div>
                         {iv.meetingLink && (
                           <a
                             href={iv.meetingLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             title="Join meeting"
                             className="flex-shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
                           >

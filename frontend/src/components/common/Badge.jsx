@@ -31,14 +31,14 @@ export const JOB_TYPE_BADGE_MAP = {
   Contract:     { color: 'amber',   label: 'Contract' },
 }
 
-/** Map interview round type → { color, label } */
+/** Map interview type → { color, label } */
 export const ROUND_TYPE_BADGE_MAP = {
-  screening:       { color: 'blue',    label: 'Screening' },
-  technical:       { color: 'indigo',  label: 'Technical' },
-  'system-design': { color: 'purple',  label: 'System Design' },
-  behavioral:      { color: 'amber',   label: 'Behavioral' },
-  hr:              { color: 'emerald', label: 'HR Round' },
-  final:           { color: 'rose',    label: 'Final Round' },
+  Phone:      { color: 'blue',    label: 'Phone' },
+  Technical:  { color: 'indigo',  label: 'Technical' },
+  HR:         { color: 'emerald', label: 'HR' },
+  Assessment: { color: 'amber',   label: 'Assessment' },
+  Final:      { color: 'rose',    label: 'Final' },
+  Other:      { color: 'slate',   label: 'Other' },
 }
 
 /** Map reminder type → { color, label } */

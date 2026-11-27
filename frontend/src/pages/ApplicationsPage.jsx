@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   AlertCircle,
   Briefcase,
@@ -37,6 +37,7 @@ import { formatDate } from '../utils/formatters'
 const PAGE_LIMIT = 10
 
 export default function ApplicationsPage() {
+  const [searchParams] = useSearchParams()
   const [applications, setApplications] = useState([])
   const [pagination, setPagination] = useState({
     page: 1,
@@ -44,7 +45,7 @@ export default function ApplicationsPage() {
     total: 0,
     totalPages: 1,
   })
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(() => searchParams.get('search') || '')
   const [statusFilter, setStatusFilter] = useState('')
   const [sortOrder, setSortOrder] = useState('newest')
   const [page, setPage] = useState(1)

@@ -37,12 +37,12 @@ export const EMPLOYMENT_TYPES = [
 ]
 
 export const INTERVIEW_ROUND_TYPES = [
-  { value: 'screening',     label: 'Screening' },
-  { value: 'technical',     label: 'Technical' },
-  { value: 'system-design', label: 'System Design' },
-  { value: 'behavioral',    label: 'Behavioral' },
-  { value: 'hr',            label: 'HR Round' },
-  { value: 'final',         label: 'Final Round' },
+  { value: 'Phone',      label: 'Phone' },
+  { value: 'Technical',  label: 'Technical' },
+  { value: 'HR',         label: 'HR' },
+  { value: 'Assessment', label: 'Assessment' },
+  { value: 'Final',      label: 'Final' },
+  { value: 'Other',      label: 'Other' },
 ]
 
 export const REMINDER_TYPES = [

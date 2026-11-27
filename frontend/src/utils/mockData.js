@@ -1,40 +1,4 @@
-// ⚠️  MOCK DATA — Remaining preview data for upcoming phases (Interviews, Reminders, Resumes)
-
-export const MOCK_INTERVIEWS = [
-  {
-    id: '1',
-    company: 'Google',
-    role: 'Software Engineer Intern',
-    roundName: 'Technical Interview',
-    roundType: 'technical',
-    scheduledAt: 'Jan 22, 2025 · 2:00 PM',
-    durationMinutes: 60,
-    meetingLink: '#',
-    status: 'scheduled',
-  },
-  {
-    id: '2',
-    company: 'Stripe',
-    role: 'Frontend Engineer',
-    roundName: 'System Design',
-    roundType: 'system-design',
-    scheduledAt: 'Jan 24, 2025 · 10:00 AM',
-    durationMinutes: 60,
-    meetingLink: '#',
-    status: 'scheduled',
-  },
-  {
-    id: '3',
-    company: 'Airbnb',
-    role: 'React Developer',
-    roundName: 'HR Screening',
-    roundType: 'screening',
-    scheduledAt: 'Jan 25, 2025 · 3:30 PM',
-    durationMinutes: 30,
-    meetingLink: '#',
-    status: 'scheduled',
-  },
-]
+// ⚠️  MOCK DATA — Remaining preview data for upcoming phases (Reminders, Resumes)
 
 export const MOCK_REMINDERS = [
   {
