@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   AlertCircle,
   Briefcase,
@@ -6,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Kanban,
   Pencil,
   Plus,
   Search,
@@ -138,9 +140,16 @@ export default function ApplicationsPage() {
             {pagination.total}
           </span>
         </div>
-        <Button icon={Plus} onClick={openAddModal}>
-          Add Application
-        </Button>
+        <div className="flex items-center gap-2.5">
+          <Link to="/kanban">
+            <Button variant="secondary" icon={Kanban}>
+              Kanban View
+            </Button>
+          </Link>
+          <Button icon={Plus} onClick={openAddModal}>
+            Add Application
+          </Button>
+        </div>
       </div>
 
       {/* Success Banner */}

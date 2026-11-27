@@ -1,6 +1,7 @@
 import {
   LayoutDashboard,
   Briefcase,
+  Kanban,
   Calendar,
   Bell,
   FileText,
@@ -11,6 +12,7 @@ import {
 export const NAV_ITEMS = [
   { label: 'Dashboard',    path: '/dashboard',    icon: LayoutDashboard },
   { label: 'Applications', path: '/applications', icon: Briefcase },
+  { label: 'Kanban Board', path: '/kanban',       icon: Kanban },
   { label: 'Calendar',     path: '/calendar',     icon: Calendar },
   { label: 'Reminders',    path: '/reminders',    icon: Bell },
   { label: 'Resume',       path: '/resume',       icon: FileText },

@@ -7,6 +7,7 @@ import LoginPage         from './pages/LoginPage'
 import RegisterPage      from './pages/RegisterPage'
 import DashboardPage     from './pages/DashboardPage'
 import ApplicationsPage  from './pages/ApplicationsPage'
+import KanbanPage        from './pages/KanbanPage'
 import CalendarPage      from './pages/CalendarPage'
 import RemindersPage     from './pages/RemindersPage'
 import ResumePage        from './pages/ResumePage'
@@ -39,6 +40,7 @@ export default function App() {
           <Route element={<DashboardLayout />}>
             <Route path="/dashboard"    element={<DashboardPage />} />
             <Route path="/applications" element={<ApplicationsPage />} />
+            <Route path="/kanban"       element={<KanbanPage />} />
             <Route path="/calendar"     element={<CalendarPage />} />
             <Route path="/reminders"    element={<RemindersPage />} />
             <Route path="/resume"       element={<ResumePage />} />
