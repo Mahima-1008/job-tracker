@@ -6,6 +6,7 @@ import healthRoutes from './routes/health.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import applicationRoutes from './routes/application.routes.js';
 import interviewRoutes from './routes/interview.routes.js';
+import reminderRoutes from './routes/reminder.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 
 const app = express();
@@ -25,6 +26,7 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/interviews', interviewRoutes);
+app.use('/api/reminders', reminderRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

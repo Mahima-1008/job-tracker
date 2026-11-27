@@ -10,6 +10,8 @@ import {
   Video,
   AlertCircle,
   CheckCircle2,
+  Bell,
+  AlertTriangle,
 } from 'lucide-react'
 import {
   Card,
@@ -29,6 +31,7 @@ import {
 import ApplicationFormModal from '../components/applications/ApplicationFormModal'
 import { getApplications } from '../services/application.service'
 import { getInterviews } from '../services/interview.service'
+import { completeReminder, getReminders } from '../services/reminder.service'
 import { formatDate } from '../utils/formatters'
 import { cn } from '../utils/cn'
 import { useAuthStore } from '../store/useAuthStore'
@@ -58,6 +61,8 @@ export default function DashboardPage() {
   const [addModalOpen, setAddModalOpen] = useState(false)
   const [recentApps, setRecentApps] = useState([])
   const [upcomingInterviews, setUpcomingInterviews] = useState([])
+  const [dueReminders, setDueReminders] = useState([])
+  const [overdueCount, setOverdueCount] = useState(0)
   const [stats, setStats] = useState({
     total: 0,
     Applied: 0,
@@ -86,12 +91,20 @@ export default function DashboardPage() {
     setError(null)
     try {
       const todayIso = new Date().toISOString().slice(0, 10)
-      const [appRes, interviewRes] = await Promise.all([
+      const [appRes, interviewRes, reminderRes] = await Promise.all([
         getApplications({ page: 1, limit: 5, sort: 'newest' }),
         getInterviews({ from: todayIso }),
+        getReminders({ filter: 'all' }),
       ])
       setRecentApps(appRes.data?.applications || [])
       setUpcomingInterviews((interviewRes.data?.interviews || []).slice(0, 5))
+
+      const pendingReminders = (reminderRes.data?.reminders || []).filter(
+        (r) => !r.completed
+      )
+      setDueReminders(pendingReminders.slice(0, 4))
+      setOverdueCount(reminderRes.data?.counts?.overdue || 0)
+
       if (appRes.data?.stats) {
         setStats(appRes.data.stats)
       }
@@ -171,6 +184,71 @@ export default function DashboardPage() {
           <StatCard key={stat.label} {...stat} />
         ))}
       </div>
+
+      {/* Reminder Notifications */}
+      {dueReminders.length > 0 && (
+        <Card noPadding>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
+            <div className="flex items-center gap-2">
+              <Bell className="h-4 w-4 text-indigo-600" />
+              <h2 className="text-sm font-semibold text-slate-900">
+                Reminder Notifications
+              </h2>
+              {overdueCount > 0 && (
+                <Badge color="red">
+                  <AlertTriangle className="mr-1 h-3 w-3" />
+                  {overdueCount} overdue
+                </Badge>
+              )}
+            </div>
+            <Link
+              to="/reminders"
+              className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+            >
+              Manage reminders <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <ul className="divide-y divide-slate-100">
+            {dueReminders.map((rem) => {
+              const isOverdue = new Date(rem.dueAt).getTime() < Date.now()
+              const app = typeof rem.applicationId === 'object' ? rem.applicationId : null
+              return (
+                <li
+                  key={rem._id}
+                  className={cn(
+                    'flex flex-wrap items-center justify-between gap-3 px-5 py-3',
+                    isOverdue && 'bg-red-50/40'
+                  )}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-medium text-slate-900">
+                        {rem.title}
+                      </p>
+                      {isOverdue && <Badge color="red">Overdue</Badge>}
+                    </div>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      {app ? `${app.companyName} · ` : ''}
+                      {formatDate(rem.reminderDate)} at {rem.reminderTime}
+                    </p>
+                  </div>
+                  <Button
+                    size="xs"
+                    variant="secondary"
+                    onClick={async () => {
+                      await completeReminder(rem._id, true)
+                      setSuccessMsg('Reminder marked as completed')
+                      loadDashboard()
+                    }}
+                  >
+                    Mark Done
+                  </Button>
+                </li>
+              )
+            })}
+          </ul>
+        </Card>
+      )}
 
       {/* Two-column section */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">

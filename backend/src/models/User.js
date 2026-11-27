@@ -26,6 +26,15 @@ const userSchema = new mongoose.Schema(
       minlength: [8, 'Password must be at least 8 characters'],
       select: false,
     },
+    emailRemindersEnabled: {
+      type: Boolean,
+      default: true,
+    },
+    timezone: {
+      type: String,
+      trim: true,
+      default: 'UTC',
+    },
   },
   {
     timestamps: true,

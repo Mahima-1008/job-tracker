@@ -3,6 +3,7 @@ import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { clearAuthCookie, setAuthCookie, signAuthToken } from '../utils/jwt.js';
+import { isValidTimeZone } from '../utils/timezone.js';
 
 export const registerSchema = z.object({
   name: z
@@ -93,6 +94,39 @@ export const logout = asyncHandler(async (_req, res) => {
 export const getMe = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
+    data: { user: req.user },
+  });
+});
+
+export const preferencesSchema = z
+  .object({
+    emailRemindersEnabled: z.boolean().optional(),
+    timezone: z
+      .string()
+      .trim()
+      .refine((tz) => isValidTimeZone(tz), 'Invalid timezone')
+      .optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one preference must be provided',
+  });
+
+/**
+ * PATCH /api/auth/preferences
+ */
+export const updatePreferences = asyncHandler(async (req, res) => {
+  if (typeof req.body.emailRemindersEnabled === 'boolean') {
+    req.user.emailRemindersEnabled = req.body.emailRemindersEnabled;
+  }
+  if (req.body.timezone) {
+    req.user.timezone = req.body.timezone;
+  }
+
+  await req.user.save();
+
+  res.status(200).json({
+    success: true,
+    message: 'Preferences updated successfully',
     data: { user: req.user },
   });
 });

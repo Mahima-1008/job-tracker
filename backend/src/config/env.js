@@ -10,6 +10,11 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().optional().default('7d'),
   UPLOAD_DIR: z.string().optional().default('uploads'),
   MAX_FILE_SIZE_MB: z.coerce.number().positive().default(5),
+  SMTP_HOST: z.string().optional().default(''),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
+  SMTP_FROM: z.string().optional().default('JobTrack <no-reply@jobtrack.local>'),
 });
 
 const parsed = envSchema.safeParse(process.env);

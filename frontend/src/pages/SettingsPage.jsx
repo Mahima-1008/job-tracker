@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { User, Bell, Lock, Save } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { User, Bell, Lock, Save, CheckCircle2, AlertCircle } from 'lucide-react'
 import { Card, Button, Input } from '../components/common'
 import { cn } from '../utils/cn'
+import { useAuthStore } from '../store/useAuthStore'
 
 const SECTIONS = [
   { id: 'profile',       label: 'Profile',       icon: User },
@@ -56,13 +57,39 @@ const NOTIFICATION_OPTIONS = [
 ]
 
 export default function SettingsPage() {
+  const { user, updatePreferences } = useAuthStore()
   const [activeSection, setSection] = useState('profile')
+  const [prefStatus, setPrefStatus] = useState(null)
   const [notifications, setNotif]   = useState({
-    emailReminders: true,
+    emailReminders: user?.emailRemindersEnabled ?? true,
     deadlineAlerts: true,
     interviewPrep:  false,
     weeklyDigest:   true,
   })
+
+  useEffect(() => {
+    if (typeof user?.emailRemindersEnabled === 'boolean') {
+      setNotif((prev) => ({ ...prev, emailReminders: user.emailRemindersEnabled }))
+    }
+  }, [user?.emailRemindersEnabled])
+
+  const handleToggleNotification = async (key, val) => {
+    setNotif((prev) => ({ ...prev, [key]: val }))
+    if (key === 'emailReminders') {
+      setPrefStatus(null)
+      const timezone =
+        Intl.DateTimeFormat().resolvedOptions().timeZone || user?.timezone || 'UTC'
+      const res = await updatePreferences({
+        emailRemindersEnabled: val,
+        timezone,
+      })
+      setPrefStatus(
+        res.ok
+          ? { type: 'success', message: 'Email reminder preference saved' }
+          : { type: 'error', message: res.message }
+      )
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -126,6 +153,23 @@ export default function SettingsPage() {
           {activeSection === 'notifications' && (
             <Card>
               <h2 className="mb-5 text-sm font-semibold text-slate-900">Notification Preferences</h2>
+              {prefStatus && (
+                <div
+                  className={cn(
+                    'mb-4 flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm',
+                    prefStatus.type === 'success'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                      : 'border-red-200 bg-red-50 text-red-700'
+                  )}
+                >
+                  {prefStatus.type === 'success' ? (
+                    <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+                  ) : (
+                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                  )}
+                  <span>{prefStatus.message}</span>
+                </div>
+              )}
               <div className="space-y-3">
                 {NOTIFICATION_OPTIONS.map(({ key, label, description }) => (
                   <div
@@ -138,9 +182,7 @@ export default function SettingsPage() {
                     </div>
                     <Toggle
                       enabled={notifications[key]}
-                      onChange={(val) =>
-                        setNotif((prev) => ({ ...prev, [key]: val }))
-                      }
+                      onChange={(val) => handleToggleNotification(key, val)}
                     />
                   </div>
                 ))}

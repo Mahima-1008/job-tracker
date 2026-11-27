@@ -1,106 +1,314 @@
-import { useState } from 'react'
-import { Bell, Plus, CheckCircle2, Circle } from 'lucide-react'
-import { Card, Badge, Button, EmptyState, REMINDER_TYPE_BADGE_MAP } from '../components/common'
-import { MOCK_REMINDERS } from '../utils/mockData'
+import { useCallback, useEffect, useState } from 'react'
+import {
+  AlertCircle,
+  AlertTriangle,
+  Bell,
+  Briefcase,
+  CheckCircle2,
+  Circle,
+  Clock,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react'
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  LoadingSpinner,
+} from '../components/common'
+import ReminderFormModal from '../components/reminders/ReminderFormModal'
+import {
+  completeReminder,
+  deleteReminder,
+  getReminders,
+} from '../services/reminder.service'
+import { formatDate } from '../utils/formatters'
 import { cn } from '../utils/cn'
 
-const TABS = ['All', 'Pending', 'Completed']
+const FILTER_TABS = [
+  { key: 'all', label: 'All' },
+  { key: 'upcoming', label: 'Upcoming' },
+  { key: 'overdue', label: 'Overdue' },
+  { key: 'completed', label: 'Completed' },
+]
 
 export default function RemindersPage() {
-  const [activeTab, setActiveTab]   = useState('All')
-  const [reminders, setReminders]   = useState(MOCK_REMINDERS)
-
-  const filtered = reminders.filter((r) => {
-    if (activeTab === 'Pending')   return r.status === 'pending'
-    if (activeTab === 'Completed') return r.status === 'completed'
-    return true
+  const [activeFilter, setActiveFilter] = useState('all')
+  const [reminders, setReminders] = useState([])
+  const [counts, setCounts] = useState({
+    all: 0,
+    upcoming: 0,
+    overdue: 0,
+    completed: 0,
   })
 
-  const toggleComplete = (id) =>
-    setReminders((prev) =>
-      prev.map((r) =>
-        r.id === id
-          ? { ...r, status: r.status === 'completed' ? 'pending' : 'completed' }
-          : r
-      )
-    )
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [successMsg, setSuccessMsg] = useState(null)
+  const [busyId, setBusyId] = useState(null)
+
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editingReminder, setEditingReminder] = useState(null)
+
+  const loadReminders = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const res = await getReminders({ filter: activeFilter })
+      setReminders(res.data?.reminders || [])
+      if (res.data?.counts) setCounts(res.data.counts)
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to load reminders')
+    } finally {
+      setLoading(false)
+    }
+  }, [activeFilter])
+
+  useEffect(() => {
+    loadReminders()
+  }, [loadReminders])
+
+  useEffect(() => {
+    if (!successMsg) return
+    const timer = setTimeout(() => setSuccessMsg(null), 4000)
+    return () => clearTimeout(timer)
+  }, [successMsg])
+
+  const handleToggleComplete = async (reminder) => {
+    setBusyId(reminder._id)
+    setError(null)
+    try {
+      const res = await completeReminder(reminder._id, !reminder.completed)
+      setSuccessMsg(res.message)
+      loadReminders()
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to update reminder')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const handleDelete = async (reminder) => {
+    setBusyId(reminder._id)
+    setError(null)
+    try {
+      const res = await deleteReminder(reminder._id)
+      setSuccessMsg(res.message || 'Reminder deleted')
+      loadReminders()
+    } catch (err) {
+      setError(err?.response?.data?.message || 'Failed to delete reminder')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const openCreate = () => {
+    setEditingReminder(null)
+    setModalOpen(true)
+  }
+
+  const openEdit = (reminder) => {
+    setEditingReminder(reminder)
+    setModalOpen(true)
+  }
+
+  const nowMs = Date.now()
 
   return (
     <div className="space-y-5">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold text-slate-900">Reminders</h1>
-        <Button icon={Plus}>Add Reminder</Button>
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900">Follow-Up Reminders</h1>
+          <p className="mt-0.5 text-sm text-slate-500">
+            Stay on top of application follow-ups, deadlines, and interview prep.
+          </p>
+        </div>
+        <Button icon={Plus} onClick={openCreate}>
+          Add Reminder
+        </Button>
       </div>
 
-      {/* Tabs */}
-      <div className="flex w-fit gap-1 rounded-lg border border-slate-200 bg-white p-1">
-        {TABS.map((tab) => (
+      {/* Feedback banners */}
+      {error && (
+        <div className="flex items-center justify-between gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 flex-shrink-0" />
+            <span>{error}</span>
+          </div>
           <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={cn(
-              'rounded-md px-4 py-1.5 text-sm font-medium transition-colors',
-              activeTab === tab
-                ? 'bg-slate-900 text-white'
-                : 'text-slate-500 hover:text-slate-700'
-            )}
+            onClick={() => setError(null)}
+            className="text-xs font-medium text-red-800 hover:underline"
           >
-            {tab}
+            Dismiss
           </button>
-        ))}
+        </div>
+      )}
+
+      {successMsg && (
+        <div className="flex items-center justify-between gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
+            <span>{successMsg}</span>
+          </div>
+          <button
+            onClick={() => setSuccessMsg(null)}
+            className="text-xs font-medium text-emerald-800 hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 w-fit">
+        {FILTER_TABS.map((tab) => {
+          const isActive = activeFilter === tab.key
+          const count = counts[tab.key] ?? 0
+          return (
+            <button
+              key={tab.key}
+              onClick={() => setActiveFilter(tab.key)}
+              className={cn(
+                'inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors',
+                isActive
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              )}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={cn(
+                  'rounded-full px-1.5 py-0.5 text-xs',
+                  isActive
+                    ? 'bg-white/20 text-white'
+                    : tab.key === 'overdue' && count > 0
+                      ? 'bg-red-100 text-red-700'
+                      : 'bg-slate-100 text-slate-600'
+                )}
+              >
+                {count}
+              </span>
+            </button>
+          )
+        })}
       </div>
 
-      {/* Reminder list */}
-      {filtered.length === 0 ? (
+      {/* Reminders List */}
+      {loading ? (
+        <Card className="py-16">
+          <LoadingSpinner size="lg" text="Loading reminders..." />
+        </Card>
+      ) : reminders.length === 0 ? (
         <EmptyState
           icon={Bell}
-          title="No reminders"
-          description="You're all caught up! Add a reminder to stay on track."
+          title={
+            activeFilter === 'overdue'
+              ? 'No overdue reminders'
+              : activeFilter === 'completed'
+                ? 'No completed reminders'
+                : 'No reminders yet'
+          }
+          description="Create a follow-up reminder to get notified when it's time to reach out."
           actionLabel="Add Reminder"
           actionIcon={Plus}
-          onAction={() => {}}
+          onAction={openCreate}
         />
       ) : (
         <div className="space-y-2.5">
-          {filtered.map((reminder) => {
-            const t = REMINDER_TYPE_BADGE_MAP[reminder.type] ?? { color: 'slate', label: reminder.type }
-            const done = reminder.status === 'completed'
+          {reminders.map((reminder) => {
+            const isOverdue =
+              !reminder.completed && new Date(reminder.dueAt).getTime() < nowMs
+            const app =
+              typeof reminder.applicationId === 'object' ? reminder.applicationId : null
+            const isBusy = busyId === reminder._id
+
             return (
-              <Card key={reminder.id} className={cn('transition', done && 'opacity-60')}>
-                <div className="flex items-start gap-4">
-                  {/* Toggle button */}
+              <Card
+                key={reminder._id}
+                className={cn(
+                  'transition',
+                  reminder.completed && 'opacity-65',
+                  isOverdue && 'border-red-200 bg-red-50/30',
+                  isBusy && 'pointer-events-none opacity-60'
+                )}
+              >
+                <div className="flex items-start gap-3.5">
                   <button
-                    onClick={() => toggleComplete(reminder.id)}
+                    type="button"
+                    onClick={() => handleToggleComplete(reminder)}
+                    aria-label={
+                      reminder.completed ? 'Mark as pending' : 'Mark as completed'
+                    }
                     className="mt-0.5 flex-shrink-0 text-slate-400 transition-colors hover:text-indigo-600"
-                    aria-label={done ? 'Mark pending' : 'Mark completed'}
                   >
-                    {done ? (
+                    {reminder.completed ? (
                       <CheckCircle2 className="h-5 w-5 text-emerald-500" />
                     ) : (
                       <Circle className="h-5 w-5" />
                     )}
                   </button>
 
-                  {/* Content */}
-                  <div className="flex-1 min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <p
-                        className={cn(
-                          'font-medium text-slate-900',
-                          done && 'line-through text-slate-400'
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p
+                          className={cn(
+                            'text-sm font-semibold text-slate-900',
+                            reminder.completed && 'line-through text-slate-400'
+                          )}
+                        >
+                          {reminder.title}
+                        </p>
+                        {isOverdue && (
+                          <Badge color="red">
+                            <AlertTriangle className="mr-1 h-3 w-3" />
+                            Overdue
+                          </Badge>
                         )}
-                      >
-                        {reminder.title}
-                      </p>
-                      <Badge color={t.color}>{t.label}</Badge>
+                        {reminder.completed && (
+                          <Badge color="emerald">Completed</Badge>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(reminder)}
+                          aria-label={`Edit ${reminder.title}`}
+                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(reminder)}
+                          aria-label={`Delete ${reminder.title}`}
+                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
+
                     {reminder.description && (
-                      <p className="mt-1 text-sm text-slate-500">{reminder.description}</p>
+                      <p className="mt-1 text-sm text-slate-600">{reminder.description}</p>
                     )}
-                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-400">
-                      {reminder.company && <span>🏢 {reminder.company}</span>}
-                      <span>⏰ {reminder.remindAt}</span>
+
+                    <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                      {app && (
+                        <span className="inline-flex items-center gap-1">
+                          <Briefcase className="h-3.5 w-3.5 text-slate-400" />
+                          {app.companyName} — {app.jobTitle}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3.5 w-3.5 text-slate-400" />
+                        {formatDate(reminder.reminderDate)} at {reminder.reminderTime} (
+                        {reminder.timezone})
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -109,6 +317,16 @@ export default function RemindersPage() {
           })}
         </div>
       )}
+
+      <ReminderFormModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        initialData={editingReminder}
+        onSaved={(message) => {
+          setSuccessMsg(message)
+          loadReminders()
+        }}
+      />
     </div>
   )
 }

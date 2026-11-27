@@ -4,6 +4,7 @@ import {
   loginUser,
   logoutUser,
   registerUser,
+  updateUserPreferences,
 } from '../services/auth.service'
 
 function extractErrorMessage(err, fallback) {
@@ -87,6 +88,19 @@ export const useAuthStore = create((set) => ({
         isAuthenticated: false,
         isSubmitting: false,
       })
+    }
+  },
+
+  updatePreferences: async (payload) => {
+    try {
+      const res = await updateUserPreferences(payload)
+      set({ user: res.data?.user || null })
+      return { ok: true, message: res.message }
+    } catch (err) {
+      return {
+        ok: false,
+        message: extractErrorMessage(err, 'Failed to update preferences'),
+      }
     }
   },
 }))
