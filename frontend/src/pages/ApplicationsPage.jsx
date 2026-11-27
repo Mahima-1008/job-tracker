@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Eye,
   Kanban,
   Pencil,
   Plus,
@@ -28,6 +29,7 @@ import {
   Tr,
 } from '../components/common'
 import ApplicationFormModal from '../components/applications/ApplicationFormModal'
+import ApplicationDetailModal from '../components/applications/ApplicationDetailModal'
 import DeleteConfirmModal from '../components/applications/DeleteConfirmModal'
 import { useDebounce } from '../hooks/useDebounce'
 import { getApplications } from '../services/application.service'
@@ -56,6 +58,7 @@ export default function ApplicationsPage() {
 
   const [formModalOpen, setFormModalOpen] = useState(false)
   const [editingApp, setEditingApp] = useState(null)
+  const [viewingApp, setViewingApp] = useState(null)
   const [deletingApp, setDeletingApp] = useState(null)
 
   const debouncedSearch = useDebounce(search, 300)
@@ -267,7 +270,13 @@ export default function ApplicationsPage() {
                     <Tr key={app._id}>
                       <Td className="font-medium text-slate-900">
                         <div className="flex items-center gap-1.5">
-                          <span>{app.companyName}</span>
+                          <button
+                            type="button"
+                            onClick={() => setViewingApp(app)}
+                            className="text-left hover:text-indigo-600 hover:underline"
+                          >
+                            {app.companyName}
+                          </button>
                           {app.jobUrl && (
                             <a
                               href={app.jobUrl}
@@ -299,6 +308,15 @@ export default function ApplicationsPage() {
                       </Td>
                       <Td className="text-right">
                         <div className="inline-flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => setViewingApp(app)}
+                            title="View details & notes"
+                            aria-label={`View ${app.companyName}`}
+                            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => openEditModal(app)}
@@ -363,6 +381,14 @@ export default function ApplicationsPage() {
         onClose={() => setFormModalOpen(false)}
         initialData={editingApp}
         onSaved={handleSaved}
+      />
+
+      {/* Application Details & Linked Notes Modal */}
+      <ApplicationDetailModal
+        isOpen={Boolean(viewingApp)}
+        onClose={() => setViewingApp(null)}
+        application={viewingApp}
+        onEditApplication={openEditModal}
       />
 
       {/* Delete Confirmation Modal */}

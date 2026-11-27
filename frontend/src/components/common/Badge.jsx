@@ -49,6 +49,15 @@ export const REMINDER_TYPE_BADGE_MAP = {
   custom:           { color: 'slate',  label: 'Custom' },
 }
 
+/** Map note category → { color, label } */
+export const NOTE_CATEGORY_BADGE_MAP = {
+  'Company Research':     { color: 'purple',  label: 'Company Research' },
+  'Technical Questions':  { color: 'indigo',  label: 'Technical Questions' },
+  'HR Questions':         { color: 'emerald', label: 'HR Questions' },
+  'Interview Experience': { color: 'amber',   label: 'Interview Experience' },
+  'General Notes':        { color: 'slate',   label: 'General Notes' },
+}
+
 /**
  * Reusable Badge / chip component.
  * @param {'slate'|'blue'|'amber'|'indigo'|'emerald'|'red'|'green'|'purple'|'orange'|'rose'} color

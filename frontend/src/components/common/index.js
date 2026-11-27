@@ -7,6 +7,7 @@ export {
   JOB_TYPE_BADGE_MAP,
   ROUND_TYPE_BADGE_MAP,
   REMINDER_TYPE_BADGE_MAP,
+  NOTE_CATEGORY_BADGE_MAP,
 } from './Badge'
 export { default as Modal } from './Modal'
 export { default as Dropdown, DropdownItem, DropdownSeparator } from './Dropdown'
