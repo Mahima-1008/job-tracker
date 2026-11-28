@@ -4,6 +4,7 @@ import { Button, Input, Modal } from '../common'
 import { APPLICATION_STATUSES, EMPLOYMENT_TYPES } from '../../utils/constants'
 import { toDateInputValue } from '../../utils/formatters'
 import { createApplication, updateApplication } from '../../services/application.service'
+import { getResumes } from '../../services/resume.service'
 
 const EMPTY_FORM = {
   companyName: '',
@@ -14,6 +15,7 @@ const EMPTY_FORM = {
   location: '',
   salary: '',
   jobUrl: '',
+  resumeId: '',
   jobDescription: '',
   notes: '',
 }
@@ -28,6 +30,7 @@ export default function ApplicationFormModal({
   onSaved,
 }) {
   const isEditing = Boolean(initialData?._id)
+  const [resumes, setResumes] = useState([])
   const [form, setForm] = useState(EMPTY_FORM)
   const [fieldErrors, setFieldErrors] = useState({})
   const [serverError, setServerError] = useState(null)
@@ -35,9 +38,29 @@ export default function ApplicationFormModal({
 
   useEffect(() => {
     if (!isOpen) return
+    let active = true
+    getResumes()
+      .then((res) => {
+        if (active) setResumes(res.data?.resumes || [])
+      })
+      .catch(() => {
+        if (active) setResumes([])
+      })
+    return () => {
+      active = false
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (!isOpen) return
     setFieldErrors({})
     setServerError(null)
     if (initialData) {
+      const linkedResumeId =
+        typeof initialData.resumeId === 'object'
+          ? initialData.resumeId?._id
+          : initialData.resumeId
+
       setForm({
         companyName: initialData.companyName || '',
         jobTitle: initialData.jobTitle || '',
@@ -47,6 +70,7 @@ export default function ApplicationFormModal({
         location: initialData.location || '',
         salary: initialData.salary || '',
         jobUrl: initialData.jobUrl || '',
+        resumeId: linkedResumeId || '',
         jobDescription: initialData.jobDescription || '',
         notes: initialData.notes || '',
       })
@@ -86,6 +110,7 @@ export default function ApplicationFormModal({
         location: form.location.trim(),
         salary: form.salary.trim(),
         jobUrl: form.jobUrl.trim(),
+        resumeId: form.resumeId || null,
         jobDescription: form.jobDescription.trim(),
         notes: form.notes.trim(),
       }
@@ -202,14 +227,33 @@ export default function ApplicationFormModal({
           />
         </div>
 
-        <Input
-          label="Job URL"
-          type="url"
-          placeholder="https://careers.example.com/job/123"
-          value={form.jobUrl}
-          onChange={updateField('jobUrl')}
-          error={fieldErrors.jobUrl}
-        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Input
+            label="Job URL"
+            type="url"
+            placeholder="https://careers.example.com/job/123"
+            value={form.jobUrl}
+            onChange={updateField('jobUrl')}
+            error={fieldErrors.jobUrl}
+          />
+          <div className="flex flex-col gap-1.5">
+            <label className="text-sm font-medium text-slate-700">
+              Resume Version (Optional)
+            </label>
+            <select
+              value={form.resumeId}
+              onChange={updateField('resumeId')}
+              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            >
+              <option value="">No resume attached</option>
+              {resumes.map((r) => (
+                <option key={r._id} value={r._id}>
+                  {r.resumeName} ({r.fileName})
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
 
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-slate-700">Job Description</label>

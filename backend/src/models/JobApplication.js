@@ -88,6 +88,11 @@ const jobApplicationSchema = new mongoose.Schema(
       maxlength: [3000, 'Notes must be at most 3000 characters'],
       default: '',
     },
+    resumeId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Resume',
+      default: null,
+    },
   },
   {
     timestamps: true,

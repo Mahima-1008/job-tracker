@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import {
   Briefcase,
   Calendar,
+  Download,
   ExternalLink,
+  FileText,
   MapPin,
   NotebookPen,
   Pencil,
@@ -20,6 +22,7 @@ import {
 } from '../common'
 import NoteEditorModal from '../notes/NoteEditorModal'
 import { deleteNote, getNotes } from '../../services/note.service'
+import { getResumeDownloadUrl } from '../../services/resume.service'
 import { formatDate } from '../../utils/formatters'
 
 /**
@@ -138,6 +141,26 @@ export default function ApplicationDetailModal({
               <span>{application.salary || 'Salary not set'}</span>
             </div>
           </div>
+
+          {application.resumeId && typeof application.resumeId === 'object' && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-3 text-sm">
+              <div className="flex items-center gap-2 text-slate-800">
+                <FileText className="h-4 w-4 text-indigo-600" />
+                <span>
+                  Resume: <strong>{application.resumeId.resumeName}</strong>
+                </span>
+              </div>
+              <a
+                href={getResumeDownloadUrl(application.resumeId)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download PDF
+              </a>
+            </div>
+          )}
 
           {application.jobDescription && (
             <div>

@@ -31,3 +31,14 @@ export function toDateInputValue(value) {
   if (Number.isNaN(date.getTime())) return new Date().toISOString().slice(0, 10)
   return date.toISOString().slice(0, 10)
 }
+
+/**
+ * Formats byte count into KB or MB string.
+ */
+export function formatFileSize(bytes = 0) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB'
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}

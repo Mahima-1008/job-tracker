@@ -8,6 +8,7 @@ import applicationRoutes from './routes/application.routes.js';
 import interviewRoutes from './routes/interview.routes.js';
 import reminderRoutes from './routes/reminder.routes.js';
 import noteRoutes from './routes/note.routes.js';
+import resumeRoutes from './routes/resume.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 
 const app = express();
@@ -29,6 +30,7 @@ app.use('/api/applications', applicationRoutes);
 app.use('/api/interviews', interviewRoutes);
 app.use('/api/reminders', reminderRoutes);
 app.use('/api/notes', noteRoutes);
+app.use('/api/resumes', resumeRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

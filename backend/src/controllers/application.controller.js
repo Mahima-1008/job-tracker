@@ -5,6 +5,7 @@ import {
   EMPLOYMENT_TYPES,
   JobApplication,
 } from '../models/JobApplication.js';
+import { Resume } from '../models/Resume.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -58,6 +59,13 @@ export const createApplicationSchema = z.object({
     .max(3000, 'Notes must be at most 3000 characters')
     .optional()
     .default(''),
+  resumeId: z
+    .union([
+      z.string().refine((id) => mongoose.Types.ObjectId.isValid(id), 'Invalid resume ID'),
+      z.literal(''),
+      z.null(),
+    ])
+    .optional(),
 });
 
 export const updateApplicationSchema = createApplicationSchema.partial().refine(
@@ -75,14 +83,33 @@ function assertValidObjectId(id) {
   }
 }
 
+async function resolveOwnedResumeId(resumeId, userId) {
+  if (!resumeId) return null;
+  const resume = await Resume.findOne({ _id: resumeId, userId });
+  if (!resume) {
+    throw new ApiError(404, 'Associated resume not found');
+  }
+  return resume._id;
+}
+
+const POPULATE_RESUME = {
+  path: 'resumeId',
+  select: 'resumeName fileName fileSize fileUrl',
+};
+
 /**
  * POST /api/applications
  */
 export const createApplication = asyncHandler(async (req, res) => {
-  const application = await JobApplication.create({
+  const resumeId = await resolveOwnedResumeId(req.body.resumeId, req.user._id);
+
+  const created = await JobApplication.create({
     ...req.body,
+    resumeId,
     userId: req.user._id,
   });
+
+  const application = await JobApplication.findById(created._id).populate(POPULATE_RESUME);
 
   res.status(201).json({
     success: true,
@@ -125,7 +152,11 @@ export const getApplications = asyncHandler(async (req, res) => {
   const skip = (page - 1) * limit;
 
   const [applications, total, statusBuckets] = await Promise.all([
-    JobApplication.find(filter).sort(sortOrder).skip(skip).limit(limit),
+    JobApplication.find(filter)
+      .populate(POPULATE_RESUME)
+      .sort(sortOrder)
+      .skip(skip)
+      .limit(limit),
     JobApplication.countDocuments(filter),
     JobApplication.aggregate([
       { $match: { userId: req.user._id } },
@@ -174,7 +205,7 @@ export const getApplicationById = asyncHandler(async (req, res) => {
   const application = await JobApplication.findOne({
     _id: req.params.id,
     userId: req.user._id,
-  });
+  }).populate(POPULATE_RESUME);
 
   if (!application) {
     throw new ApiError(404, 'Application not found');
@@ -192,11 +223,16 @@ export const getApplicationById = asyncHandler(async (req, res) => {
 export const updateApplication = asyncHandler(async (req, res) => {
   assertValidObjectId(req.params.id);
 
+  const updates = { ...req.body };
+  if (req.body.resumeId !== undefined) {
+    updates.resumeId = await resolveOwnedResumeId(req.body.resumeId, req.user._id);
+  }
+
   const application = await JobApplication.findOneAndUpdate(
     { _id: req.params.id, userId: req.user._id },
-    { $set: req.body },
+    { $set: updates },
     { new: true, runValidators: true }
-  );
+  ).populate(POPULATE_RESUME);
 
   if (!application) {
     throw new ApiError(404, 'Application not found');
