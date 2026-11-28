@@ -93,6 +93,15 @@ const jobApplicationSchema = new mongoose.Schema(
       ref: 'Resume',
       default: null,
     },
+    skillAnalysis: {
+      technicalSkills: { type: [String], default: [] },
+      softSkills: { type: [String], default: [] },
+      requiredExperience: { type: [String], default: [] },
+      educationRequirements: { type: [String], default: [] },
+      responsibilities: { type: [String], default: [] },
+      keywords: { type: [String], default: [] },
+      analyzedAt: { type: Date, default: null },
+    },
   },
   {
     timestamps: true,

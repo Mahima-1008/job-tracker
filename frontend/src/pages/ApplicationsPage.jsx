@@ -12,6 +12,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Sparkles,
   Trash2,
 } from 'lucide-react'
 import {
@@ -31,6 +32,7 @@ import {
 import ApplicationFormModal from '../components/applications/ApplicationFormModal'
 import ApplicationDetailModal from '../components/applications/ApplicationDetailModal'
 import DeleteConfirmModal from '../components/applications/DeleteConfirmModal'
+import JobDescriptionAnalyzerModal from '../components/ai/JobDescriptionAnalyzerModal'
 import { useDebounce } from '../hooks/useDebounce'
 import { getApplications } from '../services/application.service'
 import { APPLICATION_STATUSES } from '../utils/constants'
@@ -57,6 +59,7 @@ export default function ApplicationsPage() {
   const [successMsg, setSuccessMsg] = useState(null)
 
   const [formModalOpen, setFormModalOpen] = useState(false)
+  const [analyzerOpen, setAnalyzerOpen] = useState(false)
   const [editingApp, setEditingApp] = useState(null)
   const [viewingApp, setViewingApp] = useState(null)
   const [deletingApp, setDeletingApp] = useState(null)
@@ -144,7 +147,14 @@ export default function ApplicationsPage() {
             {pagination.total}
           </span>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            variant="secondary"
+            icon={Sparkles}
+            onClick={() => setAnalyzerOpen(true)}
+          >
+            Analyze Job Description
+          </Button>
           <Link to="/kanban">
             <Button variant="secondary" icon={Kanban}>
               Kanban View
@@ -397,6 +407,13 @@ export default function ApplicationsPage() {
         onClose={() => setDeletingApp(null)}
         application={deletingApp}
         onDeleted={handleDeleted}
+      />
+
+      {/* AI Job Description Analyzer Modal */}
+      <JobDescriptionAnalyzerModal
+        isOpen={analyzerOpen}
+        onClose={() => setAnalyzerOpen(false)}
+        onSavedToApplication={handleSaved}
       />
     </div>
   )

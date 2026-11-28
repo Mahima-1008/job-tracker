@@ -66,6 +66,17 @@ export const createApplicationSchema = z.object({
       z.null(),
     ])
     .optional(),
+  skillAnalysis: z
+    .object({
+      technicalSkills: z.array(z.string().trim()).max(40).optional().default([]),
+      softSkills: z.array(z.string().trim()).max(40).optional().default([]),
+      requiredExperience: z.array(z.string().trim()).max(40).optional().default([]),
+      educationRequirements: z.array(z.string().trim()).max(40).optional().default([]),
+      responsibilities: z.array(z.string().trim()).max(40).optional().default([]),
+      keywords: z.array(z.string().trim()).max(40).optional().default([]),
+      analyzedAt: z.coerce.date().optional(),
+    })
+    .optional(),
 });
 
 export const updateApplicationSchema = createApplicationSchema.partial().refine(

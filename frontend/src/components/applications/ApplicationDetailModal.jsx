@@ -9,6 +9,7 @@ import {
   NotebookPen,
   Pencil,
   Plus,
+  Sparkles,
   Trash2,
 } from 'lucide-react'
 import {
@@ -183,6 +184,50 @@ export default function ApplicationDetailModal({
               </p>
             </div>
           )}
+
+          {application.skillAnalysis &&
+            (application.skillAnalysis.technicalSkills?.length > 0 ||
+              application.skillAnalysis.softSkills?.length > 0 ||
+              application.skillAnalysis.keywords?.length > 0) && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-indigo-600" />
+                  <h4 className="text-sm font-semibold text-slate-900">
+                    Saved Skill Analysis
+                  </h4>
+                </div>
+                {application.skillAnalysis.technicalSkills?.length > 0 && (
+                  <div>
+                    <p className="text-xs font-medium text-slate-500">Technical Skills</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {application.skillAnalysis.technicalSkills.map((s) => (
+                        <Badge key={s} color="indigo">{s}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {application.skillAnalysis.softSkills?.length > 0 && (
+                  <div>
+                    <p className="text-xs font-medium text-slate-500">Soft Skills</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {application.skillAnalysis.softSkills.map((s) => (
+                        <Badge key={s} color="emerald">{s}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {application.skillAnalysis.keywords?.length > 0 && (
+                  <div>
+                    <p className="text-xs font-medium text-slate-500">Keywords</p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {application.skillAnalysis.keywords.map((kw) => (
+                        <Badge key={kw} color="slate">{kw}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
           {/* Embedded Notes & Interview Prep Section */}
           <div className="border-t border-slate-200 pt-5">
