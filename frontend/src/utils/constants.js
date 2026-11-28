@@ -6,6 +6,7 @@ import {
   Bell,
   NotebookPen,
   FileText,
+  Target,
   BarChart3,
   Settings,
 } from 'lucide-react'
@@ -18,6 +19,7 @@ export const NAV_ITEMS = [
   { label: 'Reminders',    path: '/reminders',    icon: Bell },
   { label: 'Prep Notes',   path: '/notes',        icon: NotebookPen },
   { label: 'Resume',       path: '/resume',       icon: FileText },
+  { label: 'Resume Match', path: '/resume-match', icon: Target },
   { label: 'Analytics',    path: '/analytics',    icon: BarChart3 },
   { label: 'Settings',     path: '/settings',     icon: Settings },
 ]

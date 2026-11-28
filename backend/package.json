@@ -20,6 +20,7 @@
     "multer": "^2.5.0",
     "node-cron": "^4.6.0",
     "nodemailer": "^6.9.16",
+    "pdf-parse": "^2.4.5",
     "socket.io": "^4.8.1",
     "zod": "^3.24.1"
   },

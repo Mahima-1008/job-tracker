@@ -16,6 +16,18 @@ export const extractedSkillsSchema = z.object({
   keywords: stringListSchema,
 });
 
+export const resumeMatchSchema = z.object({
+  matchScore: z.coerce.number().min(0).max(100).transform((n) => Math.round(n)),
+  matchedSkills: stringListSchema,
+  missingSkills: stringListSchema,
+  relevantExperience: stringListSchema,
+  improvementSuggestions: stringListSchema,
+  keywordSuggestions: stringListSchema,
+});
+
+export const RESUME_MATCH_DISCLAIMER =
+  'This match score is an AI-generated estimate based on text similarity and skill overlap — not a hiring prediction or guarantee.';
+
 const SYSTEM_PROMPT = `You are an expert technical recruiter and job description parser.
 Extract ONLY information explicitly present in the provided job description. Do not invent or fabricate skills.
 Return ONLY valid JSON matching this exact structure (each key must be an array of strings, empty array [] if not mentioned):
@@ -28,6 +40,25 @@ Return ONLY valid JSON matching this exact structure (each key must be an array 
   "keywords": []
 }`;
 
+const RESUME_MATCH_PROMPT = `You are an expert technical recruiter comparing a candidate's resume against a job description.
+Base your comparison ONLY on the provided resume text and job description. Do not fabricate skills or experience.
+Return ONLY valid JSON matching this exact structure:
+{
+  "matchScore": 0,
+  "matchedSkills": [],
+  "missingSkills": [],
+  "relevantExperience": [],
+  "improvementSuggestions": [],
+  "keywordSuggestions": []
+}
+Rules:
+- matchScore must be an integer between 0 and 100 estimating alignment.
+- matchedSkills: skills present in both the resume and job description.
+- missingSkills: skills requested in the job description not found in the resume.
+- relevantExperience: concise bullet points summarizing matching experience from the resume.
+- improvementSuggestions: actionable suggestions to tailor the resume honestly.
+- keywordSuggestions: important job description keywords missing from the resume.`;
+
 function stripMarkdownFences(rawText) {
   return rawText
     .trim()
@@ -36,7 +67,7 @@ function stripMarkdownFences(rawText) {
     .trim();
 }
 
-async function callGemini(jobDescription, signal) {
+async function callGemini(userPrompt, signal, systemPrompt = SYSTEM_PROMPT) {
   const model = env.AI_MODEL || 'gemini-2.5-flash';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
@@ -47,8 +78,8 @@ async function callGemini(jobDescription, signal) {
     signal,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      contents: [{ role: 'user', parts: [{ text: jobDescription }] }],
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
       generationConfig: {
         temperature: 0.1,
         responseMimeType: 'application/json',
@@ -68,7 +99,7 @@ async function callGemini(jobDescription, signal) {
   return text;
 }
 
-async function callOpenAI(jobDescription, signal) {
+async function callOpenAI(userPrompt, signal, systemPrompt = SYSTEM_PROMPT) {
   const model = env.AI_MODEL || 'gpt-4o-mini';
 
   const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -83,8 +114,8 @@ async function callOpenAI(jobDescription, signal) {
       temperature: 0.1,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: jobDescription },
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
       ],
     }),
   });
@@ -124,9 +155,31 @@ export function parseAndValidateAiResponse(rawText) {
 }
 
 /**
- * Analyzes a job description via the configured backend AI provider.
+ * Validates and parses raw AI JSON text for resume-to-job matching.
  */
-export async function analyzeJobDescription(jobDescription) {
+export function parseAndValidateResumeMatchResponse(rawText) {
+  let parsedJson;
+  try {
+    parsedJson = JSON.parse(stripMarkdownFences(rawText));
+  } catch {
+    throw new ApiError(502, 'AI returned malformed JSON. Please try again.');
+  }
+
+  const validated = resumeMatchSchema.safeParse(parsedJson);
+  if (!validated.success) {
+    throw new ApiError(
+      502,
+      'AI response did not match the expected match structure. Please try again.'
+    );
+  }
+
+  return {
+    ...validated.data,
+    disclaimer: RESUME_MATCH_DISCLAIMER,
+  };
+}
+
+async function runAiPrompt({ systemPrompt, userPrompt }) {
   if (!env.AI_API_KEY) {
     throw new ApiError(
       503,
@@ -138,12 +191,9 @@ export async function analyzeJobDescription(jobDescription) {
   const timeout = setTimeout(() => controller.abort(), 25000);
 
   try {
-    const rawText =
-      env.AI_PROVIDER === 'openai'
-        ? await callOpenAI(jobDescription, controller.signal)
-        : await callGemini(jobDescription, controller.signal);
-
-    return parseAndValidateAiResponse(rawText);
+    return env.AI_PROVIDER === 'openai'
+      ? await callOpenAI(userPrompt, controller.signal, systemPrompt)
+      : await callGemini(userPrompt, controller.signal, systemPrompt);
   } catch (err) {
     if (err instanceof ApiError) throw err;
     if (err?.name === 'AbortError') {
@@ -153,4 +203,27 @@ export async function analyzeJobDescription(jobDescription) {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+/**
+ * Analyzes a job description via the configured backend AI provider.
+ */
+export async function analyzeJobDescription(jobDescription) {
+  const rawText = await runAiPrompt({
+    systemPrompt: SYSTEM_PROMPT,
+    userPrompt: jobDescription,
+  });
+  return parseAndValidateAiResponse(rawText);
+}
+
+/**
+ * Compares extracted resume text against a job description via the backend AI provider.
+ */
+export async function analyzeResumeMatch({ resumeText, jobDescription }) {
+  const userPrompt = `RESUME TEXT:\n${resumeText}\n\nJOB DESCRIPTION:\n${jobDescription}`;
+  const rawText = await runAiPrompt({
+    systemPrompt: RESUME_MATCH_PROMPT,
+    userPrompt,
+  });
+  return parseAndValidateResumeMatchResponse(rawText);
 }

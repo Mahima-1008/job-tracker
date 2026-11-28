@@ -12,6 +12,7 @@ import CalendarPage      from './pages/CalendarPage'
 import RemindersPage     from './pages/RemindersPage'
 import NotesPage         from './pages/NotesPage'
 import ResumePage        from './pages/ResumePage'
+import ResumeMatchPage   from './pages/ResumeMatchPage'
 import AnalyticsPage     from './pages/AnalyticsPage'
 import SettingsPage      from './pages/SettingsPage'
 import NotFoundPage      from './pages/NotFoundPage'
@@ -46,6 +47,7 @@ export default function App() {
             <Route path="/reminders"    element={<RemindersPage />} />
             <Route path="/notes"        element={<NotesPage />} />
             <Route path="/resume"       element={<ResumePage />} />
+            <Route path="/resume-match" element={<ResumeMatchPage />} />
             <Route path="/analytics"    element={<AnalyticsPage />} />
             <Route path="/settings"     element={<SettingsPage />} />
           </Route>
