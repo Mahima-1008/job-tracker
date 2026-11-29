@@ -1,6 +1,15 @@
 import { env } from '../config/env.js';
 import { getMailTransporter } from '../config/mailer.js';
 
+function escapeHtml(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /**
  * Sends a follow-up reminder email safely without throwing unhandled errors
  * or exposing SMTP credentials.
@@ -14,13 +23,23 @@ export async function sendReminderEmail({ to, name, reminder }) {
     return { sent: false, reason: 'smtp_not_configured' };
   }
 
-  const companyLine = reminder.applicationId?.companyName
-    ? `<p><strong>Application:</strong> ${reminder.applicationId.companyName} — ${reminder.applicationId.jobTitle}</p>`
+  const safeName = escapeHtml(name || 'there');
+  const safeTitle = escapeHtml(reminder.title);
+  const safeDescription = escapeHtml(reminder.description || '');
+  const safeTime = escapeHtml(reminder.reminderTime);
+  const safeTz = escapeHtml(reminder.timezone);
+  const safeCompany = reminder.applicationId?.companyName
+    ? escapeHtml(reminder.applicationId.companyName)
+    : '';
+  const safeJobTitle = reminder.applicationId?.jobTitle
+    ? escapeHtml(reminder.applicationId.jobTitle)
     : '';
 
-  const descriptionLine = reminder.description
-    ? `<p>${reminder.description}</p>`
+  const companyLine = safeCompany
+    ? `<p><strong>Application:</strong> ${safeCompany} — ${safeJobTitle}</p>`
     : '';
+
+  const descriptionLine = safeDescription ? `<p>${safeDescription}</p>` : '';
 
   try {
     await transporter.sendMail({
@@ -42,14 +61,14 @@ export async function sendReminderEmail({ to, name, reminder }) {
       html: `
         <div style="font-family: sans-serif; color: #0f172a; line-height: 1.5;">
           <h2 style="margin-bottom: 8px;">JobTrack Follow-Up Reminder</h2>
-          <p>Hi ${name || 'there'},</p>
+          <p>Hi ${safeName},</p>
           <p>Your reminder is now due:</p>
           <div style="border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px; background: #f8fafc;">
-            <p style="margin: 0 0 6px;"><strong>${reminder.title}</strong></p>
+            <p style="margin: 0 0 6px;"><strong>${safeTitle}</strong></p>
             ${companyLine}
             ${descriptionLine}
             <p style="margin: 6px 0 0; font-size: 12px; color: #64748b;">
-              Scheduled for ${reminder.reminderTime} (${reminder.timezone})
+              Scheduled for ${safeTime} (${safeTz})
             </p>
           </div>
         </div>

@@ -26,7 +26,17 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
-  console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
+  console.error('Invalid environment configuration:', Object.keys(parsed.error.flatten().fieldErrors));
+  process.exit(1);
+}
+
+if (
+  parsed.data.NODE_ENV === 'production' &&
+  (!parsed.data.JWT_SECRET ||
+    parsed.data.JWT_SECRET === 'dev_jobtrack_secret_change_in_production' ||
+    parsed.data.JWT_SECRET.length < 32)
+) {
+  console.error('FATAL: JWT_SECRET must be at least 32 characters and non-default in production.');
   process.exit(1);
 }
 

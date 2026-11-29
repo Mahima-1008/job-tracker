@@ -16,6 +16,12 @@ export function errorHandler(err, _req, res, _next) {
   let message = err.message || 'Internal Server Error';
   let errors = err.errors || null;
 
+  // Handle malformed JSON request bodies
+  if (err instanceof SyntaxError && err.type === 'entity.parse.failed') {
+    statusCode = 400;
+    message = 'Invalid JSON payload';
+  }
+
   // Handle MongoDB duplicate key errors (e.g. unique email)
   if (err.code === 11000) {
     statusCode = 409;
