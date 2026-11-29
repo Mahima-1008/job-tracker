@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Menu, Bell, Search, ChevronDown, User, Settings, LogOut } from 'lucide-react'
 import { Dropdown, DropdownItem, DropdownSeparator } from '../components/common'
@@ -11,6 +12,7 @@ import { getInitials } from '../utils/formatters'
  */
 export default function TopNav({ onMenuClick }) {
   const navigate = useNavigate()
+  const [quickSearch, setQuickSearch] = useState('')
   const { user, logout } = useAuthStore()
   const displayName = user?.name || 'User'
   const displayEmail = user?.email || ''
@@ -20,37 +22,50 @@ export default function TopNav({ onMenuClick }) {
     await logout()
     navigate('/login', { replace: true })
   }
+
+  const handleQuickSearch = (e) => {
+    e.preventDefault()
+    const q = quickSearch.trim()
+    navigate(q ? `/applications?search=${encodeURIComponent(q)}` : '/applications')
+  }
+
   return (
-    <header className="sticky top-0 z-30 flex h-16 flex-shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 flex-shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 sm:px-6">
       {/* Left: hamburger + search */}
       <div className="flex flex-1 items-center gap-3">
         <button
+          type="button"
           onClick={onMenuClick}
           aria-label="Open navigation"
-          className="lg:hidden rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100"
+          className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 lg:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
 
         {/* Search bar — hidden on mobile to save space */}
-        <div className="relative hidden sm:block w-72">
+        <form onSubmit={handleQuickSearch} className="relative hidden w-72 sm:block">
           <div className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
             <Search className="h-4 w-4 text-slate-400" />
           </div>
           <input
             type="search"
+            aria-label="Search applications"
             placeholder="Search applications..."
-            className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            value={quickSearch}
+            onChange={(e) => setQuickSearch(e.target.value)}
+            className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
-        </div>
+        </form>
       </div>
 
       {/* Right: notifications + user menu */}
       <div className="flex items-center gap-1 sm:gap-2">
         {/* Notification bell with unread indicator */}
         <button
-          aria-label="Notifications"
-          className="relative rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100"
+          type="button"
+          onClick={() => navigate('/reminders')}
+          aria-label="View reminders"
+          className="relative rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         >
           <Bell className="h-5 w-5" />
           <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-indigo-600 ring-2 ring-white" />

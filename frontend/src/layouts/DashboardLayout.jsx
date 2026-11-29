@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import TopNav from './TopNav'
+import { ToastContainer } from '../components/common'
 import { useUiStore } from '../store/useUiStore'
 
 /**
@@ -13,18 +14,20 @@ export default function DashboardLayout() {
   const { sidebarOpen, setSidebarOpen, toggleSidebar } = useUiStore()
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Content area shifts right to make room for sidebar on desktop */}
-      <div className="flex flex-col lg:pl-64">
+      <div className="flex min-w-0 flex-col lg:pl-64">
         <TopNav onMenuClick={toggleSidebar} />
 
         {/* Scrollable page content */}
-        <main className="flex-1 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
           <Outlet />
         </main>
       </div>
+
+      <ToastContainer />
     </div>
   )
 }

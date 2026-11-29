@@ -191,7 +191,7 @@ export default function CalendarPage() {
               />
             )}
 
-            <div className="jobtrack-calendar h-[620px]">
+            <div className="jobtrack-calendar h-[480px] sm:h-[620px]">
               <BigCalendar
                 localizer={localizer}
                 events={events}

@@ -15,10 +15,12 @@ import {
   Badge,
   Button,
   Card,
+  CardGridSkeleton,
+  ConfirmDialog,
   EmptyState,
-  LoadingSpinner,
 } from '../components/common'
 import ReminderFormModal from '../components/reminders/ReminderFormModal'
+import { useUiStore } from '../store/useUiStore'
 import {
   completeReminder,
   deleteReminder,
@@ -35,6 +37,7 @@ const FILTER_TABS = [
 ]
 
 export default function RemindersPage() {
+  const addToast = useUiStore((state) => state.addToast)
   const [activeFilter, setActiveFilter] = useState('all')
   const [reminders, setReminders] = useState([])
   const [counts, setCounts] = useState({
@@ -51,6 +54,8 @@ export default function RemindersPage() {
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editingReminder, setEditingReminder] = useState(null)
+  const [deletingReminder, setDeletingReminder] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
   const loadReminders = useCallback(async () => {
     setLoading(true)
@@ -82,6 +87,7 @@ export default function RemindersPage() {
     try {
       const res = await completeReminder(reminder._id, !reminder.completed)
       setSuccessMsg(res.message)
+      addToast({ type: 'success', message: res.message })
       loadReminders()
     } catch (err) {
       setError(err?.response?.data?.message || 'Failed to update reminder')
@@ -90,17 +96,22 @@ export default function RemindersPage() {
     }
   }
 
-  const handleDelete = async (reminder) => {
-    setBusyId(reminder._id)
+  const handleConfirmDelete = async () => {
+    if (!deletingReminder?._id) return
+    setDeleting(true)
     setError(null)
     try {
-      const res = await deleteReminder(reminder._id)
-      setSuccessMsg(res.message || 'Reminder deleted')
+      const res = await deleteReminder(deletingReminder._id)
+      const msg = res.message || 'Reminder deleted'
+      setDeletingReminder(null)
+      setSuccessMsg(msg)
+      addToast({ type: 'success', message: msg })
       loadReminders()
     } catch (err) {
       setError(err?.response?.data?.message || 'Failed to delete reminder')
+      setDeletingReminder(null)
     } finally {
-      setBusyId(null)
+      setDeleting(false)
     }
   }
 
@@ -198,9 +209,7 @@ export default function RemindersPage() {
 
       {/* Reminders List */}
       {loading ? (
-        <Card className="py-16">
-          <LoadingSpinner size="lg" text="Loading reminders..." />
-        </Card>
+        <CardGridSkeleton count={3} />
       ) : reminders.length === 0 ? (
         <EmptyState
           icon={Bell}
@@ -284,9 +293,9 @@ export default function RemindersPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDelete(reminder)}
+                          onClick={() => setDeletingReminder(reminder)}
                           aria-label={`Delete ${reminder.title}`}
-                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -324,8 +333,18 @@ export default function RemindersPage() {
         initialData={editingReminder}
         onSaved={(message) => {
           setSuccessMsg(message)
+          addToast({ type: 'success', message })
           loadReminders()
         }}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(deletingReminder)}
+        onClose={() => setDeletingReminder(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Reminder"
+        message={`Are you sure you want to delete "${deletingReminder?.title || ''}"? This action cannot be undone.`}
+        loading={deleting}
       />
     </div>
   )

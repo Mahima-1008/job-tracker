@@ -12,9 +12,9 @@ import {
   Badge,
   Button,
   Card,
+  CardGridSkeleton,
   EmptyState,
   Input,
-  LoadingSpinner,
   Modal,
 } from '../components/common'
 import {
@@ -279,9 +279,7 @@ export default function ResumePage() {
 
       {/* Resume List */}
       {loading ? (
-        <Card className="py-16">
-          <LoadingSpinner size="lg" text="Loading resumes..." />
-        </Card>
+        <CardGridSkeleton count={3} />
       ) : resumes.length === 0 ? (
         <EmptyState
           icon={FileText}

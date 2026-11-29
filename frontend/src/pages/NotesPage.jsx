@@ -15,8 +15,8 @@ import {
   Badge,
   Button,
   Card,
+  CardGridSkeleton,
   EmptyState,
-  LoadingSpinner,
   Modal,
   NOTE_CATEGORY_BADGE_MAP,
 } from '../components/common'
@@ -195,9 +195,7 @@ export default function NotesPage() {
 
       {/* Notes Grid */}
       {loading ? (
-        <Card className="py-16">
-          <LoadingSpinner size="lg" text="Loading notes..." />
-        </Card>
+        <CardGridSkeleton count={6} />
       ) : notes.length === 0 ? (
         <EmptyState
           icon={NotebookPen}

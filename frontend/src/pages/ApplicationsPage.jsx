@@ -20,15 +20,16 @@ import {
   Button,
   EmptyState,
   JOB_TYPE_BADGE_MAP,
-  LoadingSpinner,
   STATUS_BADGE_MAP,
   Table,
   TableBody,
   TableHead,
+  TableSkeleton,
   Td,
   Th,
   Tr,
 } from '../components/common'
+import { useUiStore } from '../store/useUiStore'
 import ApplicationFormModal from '../components/applications/ApplicationFormModal'
 import ApplicationDetailModal from '../components/applications/ApplicationDetailModal'
 import DeleteConfirmModal from '../components/applications/DeleteConfirmModal'
@@ -42,6 +43,7 @@ const PAGE_LIMIT = 10
 
 export default function ApplicationsPage() {
   const [searchParams] = useSearchParams()
+  const addToast = useUiStore((state) => state.addToast)
   const [applications, setApplications] = useState([])
   const [pagination, setPagination] = useState({
     page: 1,
@@ -125,11 +127,13 @@ export default function ApplicationsPage() {
 
   const handleSaved = (message) => {
     setSuccessMsg(message)
+    addToast({ type: 'success', message })
     loadApplications()
   }
 
   const handleDeleted = (message) => {
     setSuccessMsg(message)
+    addToast({ type: 'success', message })
     if (applications.length === 1 && page > 1) {
       setPage((p) => p - 1)
     } else {
@@ -223,9 +227,7 @@ export default function ApplicationsPage() {
       {/* Table Card */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         {loading ? (
-          <div className="py-16">
-            <LoadingSpinner size="lg" text="Loading applications..." />
-          </div>
+          <TableSkeleton rows={6} columns={6} />
         ) : error ? (
           <div className="flex flex-col items-center justify-center gap-3 px-6 py-14 text-center">
             <AlertCircle className="h-8 w-8 text-red-500" />
