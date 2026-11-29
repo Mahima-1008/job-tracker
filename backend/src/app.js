@@ -12,6 +12,7 @@ import noteRoutes from './routes/note.routes.js';
 import resumeRoutes from './routes/resume.routes.js';
 import aiRoutes from './routes/ai.routes.js';
 import analyticsRoutes from './routes/analytics.routes.js';
+import notificationRoutes from './routes/notification.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { sanitizeNoSqlInput } from './middleware/sanitize.middleware.js';
 
@@ -46,6 +47,7 @@ app.use('/api/notes', noteRoutes);
 app.use('/api/resumes', resumeRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

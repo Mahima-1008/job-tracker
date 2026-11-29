@@ -1,6 +1,7 @@
 import cron from 'node-cron';
 import { Reminder } from '../models/Reminder.js';
 import { sendReminderEmail } from './email.service.js';
+import { createAndEmitNotification } from './notification.service.js';
 
 let cronTask = null;
 
@@ -32,12 +33,24 @@ export async function processDueReminders() {
     if (!claimed) break;
 
     const owner = claimed.userId;
-    if (owner && owner.email && owner.emailRemindersEnabled !== false) {
-      await sendReminderEmail({
-        to: owner.email,
-        name: owner.name,
-        reminder: claimed,
+    if (owner) {
+      await createAndEmitNotification({
+        userId: owner._id,
+        title: 'Reminder Due',
+        message: claimed.applicationId?.companyName
+          ? `${claimed.title} (${claimed.applicationId.companyName})`
+          : claimed.title,
+        type: 'reminder_due',
+        relatedId: claimed._id,
       });
+
+      if (owner.email && owner.emailRemindersEnabled !== false) {
+        await sendReminderEmail({
+          to: owner.email,
+          name: owner.name,
+          reminder: claimed,
+        });
+      }
     }
   }
 }

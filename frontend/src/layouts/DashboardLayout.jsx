@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import TopNav from './TopNav'
 import { ToastContainer } from '../components/common'
+import { useSocket } from '../hooks/useSocket'
 import { useUiStore } from '../store/useUiStore'
 
 /**
@@ -11,6 +12,7 @@ import { useUiStore } from '../store/useUiStore'
  * - <Outlet /> renders the matched child route page.
  */
 export default function DashboardLayout() {
+  useSocket()
   const { sidebarOpen, setSidebarOpen, toggleSidebar } = useUiStore()
 
   return (

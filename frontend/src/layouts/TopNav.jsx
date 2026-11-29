@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Menu, Bell, Search, ChevronDown, User, Settings, LogOut } from 'lucide-react'
+import { Menu, Search, ChevronDown, User, Settings, LogOut } from 'lucide-react'
 import { Dropdown, DropdownItem, DropdownSeparator } from '../components/common'
+import NotificationBell from '../components/notifications/NotificationBell'
 import { useAuthStore } from '../store/useAuthStore'
 import { getInitials } from '../utils/formatters'
 
@@ -60,16 +61,7 @@ export default function TopNav({ onMenuClick }) {
 
       {/* Right: notifications + user menu */}
       <div className="flex items-center gap-1 sm:gap-2">
-        {/* Notification bell with unread indicator */}
-        <button
-          type="button"
-          onClick={() => navigate('/reminders')}
-          aria-label="View reminders"
-          className="relative rounded-lg p-2 text-slate-500 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-        >
-          <Bell className="h-5 w-5" />
-          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-indigo-600 ring-2 ring-white" />
-        </button>
+        <NotificationBell />
 
         {/* User dropdown */}
         <Dropdown

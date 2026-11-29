@@ -8,6 +8,7 @@ import {
 import { Resume } from '../models/Resume.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { createAndEmitNotification } from '../services/notification.service.js';
 
 const optionalUrlSchema = z
   .string()
@@ -234,6 +235,16 @@ export const getApplicationById = asyncHandler(async (req, res) => {
 export const updateApplication = asyncHandler(async (req, res) => {
   assertValidObjectId(req.params.id);
 
+  const existing = await JobApplication.findOne({
+    _id: req.params.id,
+    userId: req.user._id,
+  });
+
+  if (!existing) {
+    throw new ApiError(404, 'Application not found');
+  }
+
+  const previousStatus = existing.status;
   const updates = { ...req.body };
   if (req.body.resumeId !== undefined) {
     updates.resumeId = await resolveOwnedResumeId(req.body.resumeId, req.user._id);
@@ -245,8 +256,14 @@ export const updateApplication = asyncHandler(async (req, res) => {
     { new: true, runValidators: true }
   ).populate(POPULATE_RESUME);
 
-  if (!application) {
-    throw new ApiError(404, 'Application not found');
+  if (req.body.status && req.body.status !== previousStatus) {
+    await createAndEmitNotification({
+      userId: req.user._id,
+      title: 'Application Status Updated',
+      message: `${application.companyName} (${application.jobTitle}) moved from ${previousStatus} to ${application.status}`,
+      type: 'status_changed',
+      relatedId: application._id,
+    });
   }
 
   res.status(200).json({

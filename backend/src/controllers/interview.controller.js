@@ -4,6 +4,7 @@ import { INTERVIEW_TYPES, Interview } from '../models/Interview.js';
 import { JobApplication } from '../models/JobApplication.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { createAndEmitNotification } from '../services/notification.service.js';
 
 const TIME_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -103,6 +104,15 @@ export const createInterview = asyncHandler(async (req, res) => {
   });
 
   const interview = await Interview.findById(created._id).populate(POPULATE_APP);
+
+  const company = interview.applicationId?.companyName || 'Application';
+  await createAndEmitNotification({
+    userId: req.user._id,
+    title: 'Interview Scheduled',
+    message: `${company}: ${interview.interviewTitle} (${interview.interviewType}) at ${interview.startTime}`,
+    type: 'interview_created',
+    relatedId: interview._id,
+  });
 
   res.status(201).json({
     success: true,
@@ -208,6 +218,15 @@ export const updateInterview = asyncHandler(async (req, res) => {
   await existing.save();
 
   const interview = await Interview.findById(existing._id).populate(POPULATE_APP);
+
+  const company = interview.applicationId?.companyName || 'Application';
+  await createAndEmitNotification({
+    userId: req.user._id,
+    title: 'Interview Updated',
+    message: `${company}: ${interview.interviewTitle} schedule details updated`,
+    type: 'interview_updated',
+    relatedId: interview._id,
+  });
 
   res.status(200).json({
     success: true,
