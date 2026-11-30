@@ -22,9 +22,13 @@ function parseCookieHeader(cookieHeader = '') {
  * and strict per-user room isolation.
  */
 export function initSocketServer(httpServer) {
+  const allowedOrigins = env.CLIENT_URL.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
   ioInstance = new Server(httpServer, {
     cors: {
-      origin: env.CLIENT_URL,
+      origin: allowedOrigins.length === 1 ? allowedOrigins[0] : allowedOrigins,
       credentials: true,
     },
   });

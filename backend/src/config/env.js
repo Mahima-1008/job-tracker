@@ -4,7 +4,7 @@ import { z } from 'zod';
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5001),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  CLIENT_URL: z.string().url().default('http://localhost:5173'),
+  CLIENT_URL: z.string().min(1).default('http://localhost:5173'),
   MONGO_URI: z.string().optional().default('mongodb://localhost:27017/jobtrack'),
   JWT_SECRET: z.string().optional().default('dev_jobtrack_secret_change_in_production'),
   JWT_EXPIRES_IN: z.string().optional().default('7d'),

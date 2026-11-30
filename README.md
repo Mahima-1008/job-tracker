@@ -1,98 +1,141 @@
-# JobTrack 🚀
+# JobTrack
 
-A production-quality **Job & Internship Tracking** web application for students and job seekers.
+A production-ready **Job & Internship Tracking** web application built with the MERN stack, helping students and job seekers manage applications, Kanban pipelines, interview schedules, timezone-aware follow-up reminders, PDF resume versions, AI skill analysis, and real-time notifications.
 
-## Features (Roadmap)
+---
 
-| Phase | Feature | Status |
-|-------|---------|--------|
-| 1 | Project scaffolding, folder structure, health API | ✅ Done |
-| 2 | Authentication (JWT, bcrypt, HTTP-only cookies) | 🔜 |
-| 3 | Application pipeline (CRUD, Kanban, filters) | 🔜 |
-| 4 | Interviews & email reminders (Nodemailer) | 🔜 |
-| 5 | Resume manager (Multer uploads) | 🔜 |
-| 6 | Job prep workspace (notes, checklists) | 🔜 |
-| 7 | Real-time updates (Socket.IO) & analytics (Recharts) | 🔜 |
+## Features
+
+- **Authentication & Security**: `bcrypt` password hashing, JWT in `httpOnly` cookies, Helmet headers, rate limiting, NoSQL injection sanitization, and strict per-user data isolation.
+- **Job Application Pipeline**: Full CRUD with search, status filtering, date sorting, pagination, and application detail view.
+- **Kanban Board**: Drag-and-drop (`@dnd-kit/core`) across `Applied`, `Interview`, `Assessment`, `Offer`, and `Rejected` columns, plus dropdown status updates.
+- **Interview Calendar**: Month, Week, and Day views (`react-big-calendar`) with type filtering and linked job applications.
+- **Follow-Up Reminders & Email Alerts**: Timezone-aware scheduling, overdue indicators, `node-cron` background checks, and Nodemailer SMTP delivery.
+- **Notes & Interview Preparation**: Categorized notes with **Technical Prep** and **Company Research** templates, plus notes embedded inside application details.
+- **Resume Version Manager**: PDF upload validation, Cloudinary or private local storage, upload progress, rename/description, download, and application linking.
+- **AI Job Analysis & Resume Matching**: Extract structured skills from job descriptions and compare saved PDF resumes against job postings with Recharts visualizations.
+- **Analytics Dashboard**: MongoDB aggregation pipelines powering summary metrics, status pie chart, monthly bar chart, and conversion funnel.
+- **Real-Time Notifications**: Authenticated Socket.IO rooms with a live Notification Bell, unread badge, and toast alerts.
+
+---
 
 ## Tech Stack
 
-**Frontend** — React 19 · Vite 6 · Tailwind CSS v4 · React Router v7 · Axios · Zustand · Recharts v3
+- **Frontend**: React 19, Vite 6, Tailwind CSS v4, React Router v7, Axios, Zustand, Recharts v3, `@dnd-kit/core`, `react-big-calendar`, `socket.io-client`, `lucide-react`
+- **Backend**: Node.js, Express, MongoDB, Mongoose, JWT, `bcrypt`, `zod`, `helmet`, `express-rate-limit`, `multer`, `cloudinary`, `pdf-parse`, `nodemailer`, `node-cron`, `socket.io`
+- **Testing**: Vitest, Supertest, React Testing Library, `jsdom`
 
-**Backend** — Node.js · Express · MongoDB · Mongoose · JWT · bcrypt · Socket.IO · Nodemailer · Multer · Zod
+---
+
+## Screenshots
+
+| View | Preview |
+|---|---|
+| Dashboard & Notifications | *Add screenshot after deployment* |
+| Kanban Board | *Add screenshot after deployment* |
+| Interview Calendar | *Add screenshot after deployment* |
+| Resume Match & Analytics | *Add screenshot after deployment* |
+
+---
 
 ## Project Structure
 
-```
+```text
 JobTrack/
-├── backend/      # Express REST API
+├── API.md
+├── SECURITY.md
+├── render.yaml
+├── backend/
+│   ├── .env.example
+│   ├── vitest.config.js
+│   ├── tests/
 │   └── src/
-│       ├── config/       # DB, env, mailer, socket config
-│       ├── controllers/  # Route handlers
-│       ├── middleware/   # Auth, error, upload, validation
+│       ├── config/       # db, env, mailer, socket
+│       ├── controllers/  # auth, applications, interviews, reminders, notes, resumes, ai, analytics, notifications
+│       ├── middleware/   # auth, error, rateLimit, sanitize, upload, validate
 │       ├── models/       # Mongoose schemas
 │       ├── routes/       # Express routers
-│       ├── services/     # Email, socket, scheduler
-│       └── utils/        # ApiError, asyncHandler, jwt helpers
-└── frontend/     # React + Vite SPA
+│       ├── services/     # aiAnalysis, email, notification, pdf, reminderScheduler, storage
+│       └── utils/        # ApiError, asyncHandler, jwt, timezone
+└── frontend/
+    ├── .env.example
+    ├── vercel.json
+    ├── vite.config.js
     └── src/
-        ├── assets/       # Global CSS (Tailwind)
-        ├── components/   # Reusable UI components
-        ├── hooks/        # Custom React hooks
-        ├── layouts/      # Page shell layouts
-        ├── pages/        # Route-level page components
-        ├── services/     # Axios API service layer
-        ├── store/        # Zustand global state
-        └── utils/        # Constants & formatters
+        ├── assets/
+        ├── components/   # ai, applications, auth, common, interviews, kanban, notes, notifications, reminders
+        ├── hooks/        # useDebounce, useSocket
+        ├── layouts/      # AuthLayout, DashboardLayout, Sidebar, TopNav
+        ├── pages/        # Dashboard, Applications, Kanban, Calendar, Reminders, Notes, Resume, ResumeMatch, Analytics, Settings, Login, Register, 404
+        ├── services/     # Axios API modules
+        ├── store/        # Zustand stores
+        ├── tests/        # Vitest + RTL tests
+        └── utils/        # cn, constants, formatters
 ```
 
-## Getting Started
+---
+
+## Local Setup
 
 ### Prerequisites
 - Node.js ≥ 18
-- MongoDB (local or Atlas)
+- MongoDB (local or MongoDB Atlas)
 
-### Backend
-
+### 1. Backend
 ```bash
 cd backend
-cp .env.example .env     # fill in MONGO_URI, JWT_SECRET, etc.
+cp .env.example .env
 npm install
-npm run dev              # http://localhost:5001
+npm run dev
 ```
 
-### Frontend
-
+### 2. Frontend
 ```bash
 cd frontend
-cp .env.example .env     # VITE_API_URL=http://localhost:5001/api
+cp .env.example .env
 npm install
-npm run dev              # http://localhost:5173
+npm run dev
 ```
 
-### Verify API
+Open **http://localhost:5173** in your browser.
 
+### 3. Run Automated Tests
 ```bash
-curl http://localhost:5001/api/health
-# {"success":true,"message":"JobTrack API is running"}
+# Backend (uses separate mongodb://localhost:27017/jobtrack_test)
+cd backend && npm test
+
+# Frontend
+cd frontend && npm test
 ```
+
+---
 
 ## Environment Variables
 
-### Backend (`backend/.env`)
-| Variable | Description |
-|----------|-------------|
-| `PORT` | Server port (default: 5001) |
-| `MONGO_URI` | MongoDB connection string |
-| `JWT_SECRET` | Secret for signing JWTs |
-| `JWT_EXPIRES_IN` | Token expiry (e.g. `7d`) |
-| `CLIENT_URL` | Frontend URL for CORS |
-| `SMTP_*` | Nodemailer SMTP config (Phase 4) |
+See [`backend/.env.example`](backend/.env.example) and [`frontend/.env.example`](frontend/.env.example).
 
-### Frontend (`frontend/.env`)
-| Variable | Description |
-|----------|-------------|
-| `VITE_API_URL` | Backend API base URL |
-| `VITE_SOCKET_URL` | Backend Socket.IO URL |
+- **Backend**: `PORT`, `NODE_ENV`, `CLIENT_URL`, `MONGO_URI`, `JWT_SECRET` (≥ 32 chars in production), `JWT_EXPIRES_IN`, `CLOUDINARY_*`, `SMTP_*`, `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`
+- **Frontend**: `VITE_API_URL`, `VITE_SOCKET_URL`
 
-## License
-MIT
+---
+
+## API Overview
+
+See [`API.md`](API.md) for full endpoint documentation and [`SECURITY.md`](SECURITY.md) for security controls.
+
+---
+
+## Production Deployment
+
+### 1. Database (MongoDB Atlas)
+1. Create a cluster in MongoDB Atlas and a database user.
+2. Copy the SRV connection string (`mongodb+srv://...`) for `MONGO_URI`.
+
+### 2. Backend (Render)
+1. Connect the repository to Render (using `render.yaml` or manual Web Service with root directory `backend`, build `npm install`, start `npm start`, health check `/api/health`).
+2. Set `NODE_ENV=production`, `MONGO_URI`, a strong `JWT_SECRET` (32+ chars), `CLIENT_URL` (your Vercel URL), `CLOUDINARY_*`, `SMTP_*`, and `AI_API_KEY`.
+
+### 3. Frontend (Vercel)
+1. Import the repository in Vercel with Root Directory set to `frontend` (`frontend/vercel.json` handles SPA routing).
+2. Set `VITE_API_URL=https://<your-render-service>.onrender.com/api` and `VITE_SOCKET_URL=https://<your-render-service>.onrender.com`.
+3. Deploy and verify `GET /api/health` and login cookies over HTTPS.
