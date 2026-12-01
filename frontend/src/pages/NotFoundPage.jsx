@@ -5,10 +5,10 @@ import { Button } from '../components/common'
 export default function NotFoundPage() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-16 text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-950">
         <Compass className="h-7 w-7" />
       </div>
-      <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600">
+      <p className="text-xs font-semibold uppercase tracking-widest text-neutral-950">
         404 Error
       </p>
       <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">

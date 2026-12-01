@@ -129,7 +129,7 @@ export default function CalendarPage() {
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             aria-label="Filter by interview type"
-            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
           >
             <option value="">All Interview Types</option>
             {INTERVIEW_ROUND_TYPES.map((t) => (

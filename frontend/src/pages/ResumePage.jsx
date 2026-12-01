@@ -255,7 +255,7 @@ export default function ResumePage() {
           const file = e.dataTransfer.files?.[0]
           if (file) handleFilePick(file)
         }}
-        className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-6 py-9 text-center transition hover:border-indigo-300 hover:bg-indigo-50/30"
+        className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 px-6 py-9 text-center transition hover:border-neutral-400 hover:bg-neutral-100/60"
       >
         <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white shadow-sm">
           <Upload className="h-5 w-5 text-slate-400" />
@@ -295,8 +295,8 @@ export default function ResumePage() {
             <Card key={resume._id} className="flex flex-col justify-between">
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50">
-                    <FileText className="h-5 w-5 text-indigo-600" />
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-100">
+                    <FileText className="h-5 w-5 text-neutral-950" />
                   </div>
                   <Badge color="indigo">PDF</Badge>
                 </div>
@@ -405,7 +405,7 @@ export default function ResumePage() {
                   }
                 }
               }}
-              className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-indigo-700 hover:file:bg-indigo-100"
+              className="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-neutral-900 hover:file:bg-indigo-100"
             />
             {selectedFile && (
               <p className="text-xs text-slate-500">
@@ -431,7 +431,7 @@ export default function ResumePage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               disabled={uploading}
-              className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
             />
           </div>
 
@@ -443,7 +443,7 @@ export default function ResumePage() {
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className="h-full bg-indigo-600 transition-all duration-150"
+                  className="h-full bg-neutral-950 transition-all duration-150"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
@@ -495,7 +495,7 @@ export default function ResumePage() {
               value={editDesc}
               onChange={(e) => setEditDesc(e.target.value)}
               placeholder="Notes about this resume version..."
-              className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
             />
           </div>
         </form>

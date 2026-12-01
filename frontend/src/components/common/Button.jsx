@@ -2,11 +2,11 @@ import { Loader2 } from 'lucide-react'
 import { cn } from '../../utils/cn'
 
 const VARIANTS = {
-  primary:   'bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800 shadow-sm disabled:bg-indigo-300',
-  secondary: 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 active:bg-slate-100 shadow-sm disabled:opacity-50',
-  ghost:     'text-slate-600 hover:bg-slate-100 active:bg-slate-200 disabled:opacity-50',
+  primary:   'bg-neutral-950 text-white hover:bg-neutral-800 active:bg-neutral-900 shadow-sm disabled:bg-neutral-400',
+  secondary: 'bg-white text-neutral-800 border border-neutral-200 hover:bg-neutral-50 active:bg-neutral-100 shadow-sm disabled:opacity-50',
+  ghost:     'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950 active:bg-neutral-200 disabled:opacity-50',
   danger:    'bg-red-600 text-white hover:bg-red-700 active:bg-red-800 shadow-sm disabled:bg-red-300',
-  outline:   'border border-indigo-600 text-indigo-600 hover:bg-indigo-50 active:bg-indigo-100 disabled:opacity-50',
+  outline:   'border border-neutral-950 text-neutral-950 hover:bg-neutral-100 active:bg-neutral-200 disabled:opacity-50',
 }
 
 const SIZES = {
@@ -37,7 +37,7 @@ export default function Button({
     <button
       className={cn(
         'inline-flex items-center justify-center font-medium transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-1',
         'disabled:pointer-events-none',
         VARIANTS[variant],
         SIZES[size],

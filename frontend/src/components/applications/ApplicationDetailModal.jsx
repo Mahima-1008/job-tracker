@@ -112,7 +112,7 @@ export default function ApplicationDetailModal({
                     href={application.jobUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-indigo-600 hover:text-indigo-700"
+                    className="text-neutral-950 hover:text-neutral-900"
                     title="Open job posting"
                   >
                     <ExternalLink className="h-4 w-4" />
@@ -144,9 +144,9 @@ export default function ApplicationDetailModal({
           </div>
 
           {application.resumeId && typeof application.resumeId === 'object' && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-100/70 px-4 py-3 text-sm">
               <div className="flex items-center gap-2 text-slate-800">
-                <FileText className="h-4 w-4 text-indigo-600" />
+                <FileText className="h-4 w-4 text-neutral-950" />
                 <span>
                   Resume: <strong>{application.resumeId.resumeName}</strong>
                 </span>
@@ -155,7 +155,7 @@ export default function ApplicationDetailModal({
                 href={getResumeDownloadUrl(application.resumeId)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-medium text-neutral-950 hover:underline"
               >
                 <Download className="h-3.5 w-3.5" />
                 Download PDF
@@ -191,7 +191,7 @@ export default function ApplicationDetailModal({
               application.skillAnalysis.keywords?.length > 0) && (
               <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-indigo-600" />
+                  <Sparkles className="h-4 w-4 text-neutral-950" />
                   <h4 className="text-sm font-semibold text-slate-900">
                     Saved Skill Analysis
                   </h4>
@@ -233,7 +233,7 @@ export default function ApplicationDetailModal({
           <div className="border-t border-slate-200 pt-5">
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <NotebookPen className="h-4 w-4 text-indigo-600" />
+                <NotebookPen className="h-4 w-4 text-neutral-950" />
                 <h4 className="text-sm font-semibold text-slate-900">
                   Preparation Notes ({notes.length})
                 </h4>
@@ -284,7 +284,7 @@ export default function ApplicationDetailModal({
                               setEditingNote(note)
                               setNoteEditorOpen(true)
                             }}
-                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-indigo-600"
+                            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-neutral-950"
                             aria-label={`Edit ${note.title}`}
                           >
                             <Pencil className="h-3.5 w-3.5" />

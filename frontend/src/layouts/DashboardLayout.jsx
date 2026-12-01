@@ -16,7 +16,7 @@ export default function DashboardLayout() {
   const { sidebarOpen, setSidebarOpen, toggleSidebar } = useUiStore()
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-slate-50">
+    <div className="min-h-screen overflow-x-hidden bg-neutral-50 text-neutral-950">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
       {/* Content area shifts right to make room for sidebar on desktop */}

@@ -183,7 +183,7 @@ export default function ApplicationFormModal({
             <select
               value={form.employmentType}
               onChange={updateField('employmentType')}
-              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
             >
               {EMPLOYMENT_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
@@ -196,7 +196,7 @@ export default function ApplicationFormModal({
             <select
               value={form.status}
               onChange={updateField('status')}
-              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
             >
               {APPLICATION_STATUSES.map((s) => (
                 <option key={s.value} value={s.value}>{s.label}</option>
@@ -243,7 +243,7 @@ export default function ApplicationFormModal({
             <select
               value={form.resumeId}
               onChange={updateField('resumeId')}
-              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
             >
               <option value="">No resume attached</option>
               {resumes.map((r) => (
@@ -262,7 +262,7 @@ export default function ApplicationFormModal({
             placeholder="Key requirements, tech stack, or role summary..."
             value={form.jobDescription}
             onChange={updateField('jobDescription')}
-            className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
           />
         </div>
 
@@ -273,7 +273,7 @@ export default function ApplicationFormModal({
             placeholder="Referral contact, interview tips, or follow-up notes..."
             value={form.notes}
             onChange={updateField('notes')}
-            className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
           />
         </div>
       </form>

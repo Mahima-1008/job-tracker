@@ -65,7 +65,7 @@ export default function HomePage() {
         <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium shadow-xs">
           {health.status === 'loading' && (
             <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-600" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-neutral-950" />
               <span className="text-slate-600">{health.message}</span>
             </>
           )}
@@ -96,9 +96,9 @@ export default function HomePage() {
         {highlights.map(({ icon: Icon, title, description }) => (
           <div
             key={title}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-indigo-200"
+            className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-neutral-200"
           >
-            <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-neutral-100 text-neutral-950">
               <Icon className="h-5 w-5" />
             </div>
             <h2 className="text-sm font-semibold text-slate-900">{title}</h2>

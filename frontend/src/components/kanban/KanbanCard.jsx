@@ -37,7 +37,7 @@ export default function KanbanCard({
       className={cn(
         'group rounded-xl border border-slate-200 bg-white p-3.5 shadow-xs transition-shadow',
         isDragging && !isOverlay && 'opacity-40',
-        isOverlay && 'rotate-1 shadow-lg ring-2 ring-indigo-500/30',
+        isOverlay && 'rotate-1 shadow-lg ring-2 ring-neutral-950/20',
         isUpdating && 'pointer-events-none opacity-75',
         !isDragging && 'hover:border-slate-300 hover:shadow-sm'
       )}
@@ -64,7 +64,7 @@ export default function KanbanCard({
           {...(isOverlay ? {} : listeners)}
         >
           {isUpdating ? (
-            <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
+            <Loader2 className="h-4 w-4 animate-spin text-neutral-950" />
           ) : (
             <GripVertical className="h-4 w-4" />
           )}
@@ -93,7 +93,7 @@ export default function KanbanCard({
           value={application.status}
           disabled={isUpdating}
           onChange={(e) => onStatusChange?.(application._id, e.target.value)}
-          className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white focus:border-neutral-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-950/15 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {APPLICATION_STATUSES.map((s) => (
             <option key={s.value} value={s.value}>

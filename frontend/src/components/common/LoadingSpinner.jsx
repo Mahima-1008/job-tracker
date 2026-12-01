@@ -17,8 +17,8 @@ const SIZE_MAP = {
 export default function LoadingSpinner({ size = 'md', text, fullPage = false, className }) {
   const inner = (
     <div className={cn('flex flex-col items-center justify-center gap-3', className)}>
-      <Loader2 className={cn('animate-spin text-indigo-600', SIZE_MAP[size])} />
-      {text && <p className="text-sm text-slate-500">{text}</p>}
+      <Loader2 className={cn('animate-spin text-neutral-950', SIZE_MAP[size])} />
+      {text && <p className="text-sm text-neutral-500">{text}</p>}
     </div>
   )
 

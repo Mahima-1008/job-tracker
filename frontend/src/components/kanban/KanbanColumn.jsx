@@ -4,7 +4,7 @@ import { cn } from '../../utils/cn'
 
 const COLUMN_ACCENT = {
   Applied:    'bg-blue-500',
-  Interview:  'bg-indigo-500',
+  Interview:  'bg-neutral-1000',
   Assessment: 'bg-amber-500',
   Offer:      'bg-emerald-500',
   Rejected:   'bg-red-500',
@@ -28,7 +28,7 @@ export default function KanbanColumn({
       ref={setNodeRef}
       className={cn(
         'flex min-h-[420px] min-w-[265px] flex-1 flex-col rounded-xl border border-slate-200 bg-slate-100/70 p-3 transition-colors',
-        isOver && 'border-indigo-400 bg-indigo-50/50 ring-2 ring-indigo-500/20'
+        isOver && 'border-neutral-400 bg-neutral-100/60 ring-2 ring-neutral-950/15'
       )}
     >
       {/* Column Header */}

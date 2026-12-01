@@ -251,7 +251,7 @@ export default function RemindersPage() {
                     aria-label={
                       reminder.completed ? 'Mark as pending' : 'Mark as completed'
                     }
-                    className="mt-0.5 flex-shrink-0 text-slate-400 transition-colors hover:text-indigo-600"
+                    className="mt-0.5 flex-shrink-0 text-slate-400 transition-colors hover:text-neutral-950"
                   >
                     {reminder.completed ? (
                       <CheckCircle2 className="h-5 w-5 text-emerald-500" />
@@ -287,7 +287,7 @@ export default function RemindersPage() {
                           type="button"
                           onClick={() => openEdit(reminder)}
                           aria-label={`Edit ${reminder.title}`}
-                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-neutral-950"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>

@@ -112,7 +112,7 @@ export default function ResumeMatchPage() {
     return [
       { name: 'Matched Skills', count: match.matchedSkills.length, fill: '#10b981' },
       { name: 'Missing Skills', count: match.missingSkills.length, fill: '#f59e0b' },
-      { name: 'Keyword Ideas', count: match.keywordSuggestions.length, fill: '#6366f1' },
+      { name: 'Keyword Ideas', count: match.keywordSuggestions.length, fill: '#171717' },
     ]
   }, [match])
 
@@ -175,7 +175,7 @@ export default function ResumeMatchPage() {
                 </label>
                 <Link
                   to="/resume"
-                  className="text-xs font-medium text-indigo-600 hover:underline"
+                  className="text-xs font-medium text-neutral-950 hover:underline"
                 >
                   Manage resumes →
                 </Link>
@@ -184,7 +184,7 @@ export default function ResumeMatchPage() {
                 value={selectedResumeId}
                 onChange={(e) => setSelectedResumeId(e.target.value)}
                 disabled={matching}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
               >
                 {resumes.map((r) => (
                   <option key={r._id} value={r._id}>
@@ -213,7 +213,7 @@ export default function ResumeMatchPage() {
                 value={jobDescription}
                 onChange={(e) => setJobDescription(e.target.value)}
                 disabled={matching}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
               />
             </div>
 
@@ -235,8 +235,8 @@ export default function ResumeMatchPage() {
       {match && (
         <div className="space-y-6">
           {/* Disclaimer Banner */}
-          <div className="flex items-start gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-900">
-            <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-indigo-600" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-neutral-200 bg-neutral-100/80 px-4 py-3 text-xs text-neutral-900">
+            <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-neutral-950" />
             <span>{match.disclaimer}</span>
           </div>
 
@@ -359,7 +359,7 @@ export default function ResumeMatchPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Card>
               <div className="flex items-center gap-2">
-                <Target className="h-4 w-4 text-indigo-600" />
+                <Target className="h-4 w-4 text-neutral-950" />
                 <h3 className="text-sm font-semibold text-slate-900">
                   Relevant Experience Found
                 </h3>

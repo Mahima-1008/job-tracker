@@ -130,8 +130,8 @@ export default function DashboardPage() {
       label: 'Total Applications',
       value: stats.total,
       icon: Briefcase,
-      iconBg: 'bg-indigo-50',
-      iconColor: 'text-indigo-600',
+      iconBg: 'bg-neutral-100',
+      iconColor: 'text-neutral-950',
     },
     {
       label: 'In Progress',
@@ -190,7 +190,7 @@ export default function DashboardPage() {
         <Card noPadding>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
             <div className="flex items-center gap-2">
-              <Bell className="h-4 w-4 text-indigo-600" />
+              <Bell className="h-4 w-4 text-neutral-950" />
               <h2 className="text-sm font-semibold text-slate-900">
                 Reminder Notifications
               </h2>
@@ -203,7 +203,7 @@ export default function DashboardPage() {
             </div>
             <Link
               to="/reminders"
-              className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+              className="flex items-center gap-1 text-xs font-medium text-neutral-950 hover:text-neutral-900"
             >
               Manage reminders <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -259,7 +259,7 @@ export default function DashboardPage() {
               <h2 className="text-sm font-semibold text-slate-900">Recent Applications</h2>
               <Link
                 to="/applications"
-                className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                className="flex items-center gap-1 text-xs font-medium text-neutral-950 hover:text-neutral-900"
               >
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -328,7 +328,7 @@ export default function DashboardPage() {
               <h2 className="text-sm font-semibold text-slate-900">Upcoming Interviews</h2>
               <Link
                 to="/calendar"
-                className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                className="flex items-center gap-1 text-xs font-medium text-neutral-950 hover:text-neutral-900"
               >
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -373,7 +373,7 @@ export default function DashboardPage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             title="Join meeting"
-                            className="flex-shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                            className="flex-shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-neutral-950"
                           >
                             <Video className="h-4 w-4" />
                           </a>

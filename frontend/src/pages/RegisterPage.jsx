@@ -151,7 +151,7 @@ export default function RegisterPage() {
         Already have an account?{' '}
         <Link
           to="/login"
-          className="font-medium text-indigo-600 hover:text-indigo-700"
+          className="font-medium text-neutral-950 hover:text-neutral-900"
         >
           Sign in
         </Link>

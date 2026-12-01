@@ -197,7 +197,7 @@ export default function ApplicationsPage() {
             placeholder="Search by company or job title..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
           />
         </div>
 
@@ -205,7 +205,7 @@ export default function ApplicationsPage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by status"
-          className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
         >
           <option value="">All Statuses</option>
           {APPLICATION_STATUSES.map((s) => (
@@ -217,7 +217,7 @@ export default function ApplicationsPage() {
           value={sortOrder}
           onChange={(e) => setSortOrder(e.target.value)}
           aria-label="Sort by application date"
-          className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
         >
           <option value="newest">Newest First</option>
           <option value="oldest">Oldest First</option>
@@ -285,7 +285,7 @@ export default function ApplicationsPage() {
                           <button
                             type="button"
                             onClick={() => setViewingApp(app)}
-                            className="text-left hover:text-indigo-600 hover:underline"
+                            className="text-left hover:text-neutral-950 hover:underline"
                           >
                             {app.companyName}
                           </button>
@@ -295,7 +295,7 @@ export default function ApplicationsPage() {
                               target="_blank"
                               rel="noopener noreferrer"
                               title="Open job posting"
-                              className="text-slate-400 hover:text-indigo-600"
+                              className="text-slate-400 hover:text-neutral-950"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
                             </a>
@@ -325,7 +325,7 @@ export default function ApplicationsPage() {
                             onClick={() => setViewingApp(app)}
                             title="View details & notes"
                             aria-label={`View ${app.companyName}`}
-                            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-neutral-950"
                           >
                             <Eye className="h-4 w-4" />
                           </button>
@@ -334,7 +334,7 @@ export default function ApplicationsPage() {
                             onClick={() => openEditModal(app)}
                             title="Edit application"
                             aria-label={`Edit ${app.companyName}`}
-                            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-neutral-950"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>

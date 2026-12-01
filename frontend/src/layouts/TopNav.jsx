@@ -54,7 +54,7 @@ export default function TopNav({ onMenuClick }) {
             placeholder="Search applications..."
             value={quickSearch}
             onChange={(e) => setQuickSearch(e.target.value)}
-            className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="h-9 w-full rounded-lg border border-neutral-200 bg-neutral-50 pl-9 pr-3 text-sm text-neutral-950 placeholder:text-neutral-400 transition-colors focus:border-neutral-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
           />
         </form>
       </div>
@@ -67,8 +67,8 @@ export default function TopNav({ onMenuClick }) {
         <Dropdown
           align="right"
           trigger={
-            <button className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100">
-              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-indigo-600 text-xs font-bold text-white select-none">
+            <button className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-neutral-800 transition-colors hover:bg-neutral-100">
+              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-neutral-950 text-xs font-bold text-white select-none">
                 {initials}
               </div>
               <span className="hidden sm:block max-w-28 truncate">{displayName}</span>

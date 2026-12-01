@@ -176,7 +176,7 @@ export default function NotesPage() {
             placeholder="Search notes by title or content..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="h-9 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
           />
         </div>
 
@@ -184,7 +184,7 @@ export default function NotesPage() {
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
           aria-label="Filter by category"
-          className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+          className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
         >
           <option value="">All Categories</option>
           {NOTE_CATEGORIES.map((c) => (
@@ -236,7 +236,7 @@ export default function NotesPage() {
                         type="button"
                         onClick={() => openEditNote(note)}
                         aria-label={`Edit ${note.title}`}
-                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-indigo-600"
+                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-neutral-950"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -253,7 +253,7 @@ export default function NotesPage() {
 
                   <h2
                     onClick={() => openEditNote(note)}
-                    className="mt-3 cursor-pointer text-sm font-semibold text-slate-900 hover:text-indigo-600"
+                    className="mt-3 cursor-pointer text-sm font-semibold text-slate-900 hover:text-neutral-950"
                   >
                     {note.title}
                   </h2>

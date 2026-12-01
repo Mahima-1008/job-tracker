@@ -32,8 +32,8 @@ body {
 }
 
 .jobtrack-calendar .rbc-btn-group button.rbc-active {
-  background-color: #4f46e5;
-  border-color: #4f46e5;
+  background-color: #0a0a0a;
+  border-color: #0a0a0a;
   color: #ffffff;
   box-shadow: none;
 }
@@ -42,19 +42,19 @@ body {
   padding: 0.5rem 0.25rem;
   font-size: 0.75rem;
   font-weight: 600;
-  color: #64748b;
-  border-bottom-color: #e2e8f0;
+  color: #525252;
+  border-bottom-color: #e5e5e5;
 }
 
 .jobtrack-calendar .rbc-month-view,
 .jobtrack-calendar .rbc-time-view {
-  border-color: #e2e8f0;
+  border-color: #e5e5e5;
   border-radius: 0.75rem;
   overflow: hidden;
 }
 
 .jobtrack-calendar .rbc-today {
-  background-color: #eef2ff;
+  background-color: #f5f5f5;
 }
 
 .jobtrack-calendar .rbc-off-range-bg {

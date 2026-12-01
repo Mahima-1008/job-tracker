@@ -19,8 +19,8 @@ function Toggle({ enabled, onChange }) {
       onClick={() => onChange(!enabled)}
       className={cn(
         'relative inline-flex h-5 w-9 flex-shrink-0 items-center rounded-full transition-colors',
-        'focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1',
-        enabled ? 'bg-indigo-600' : 'bg-slate-200'
+        'focus:outline-none focus:ring-2 focus:ring-neutral-950 focus:ring-offset-1',
+        enabled ? 'bg-neutral-950' : 'bg-slate-200'
       )}
     >
       <span
@@ -127,7 +127,7 @@ export default function SettingsPage() {
               <div className="space-y-5">
                 {/* Avatar */}
                 <div className="flex items-center gap-4">
-                  <div className="flex h-16 w-16 select-none items-center justify-center rounded-full bg-indigo-600 text-xl font-bold text-white">
+                  <div className="flex h-16 w-16 select-none items-center justify-center rounded-full bg-neutral-950 text-xl font-bold text-white">
                     JD
                   </div>
                   <Button size="sm" variant="secondary">Change Photo</Button>

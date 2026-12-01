@@ -33,13 +33,13 @@ import { cn } from '../utils/cn'
 const STATUS_COLORS = {
   Applied:    '#3b82f6',
   Assessment: '#f59e0b',
-  Interview:  '#6366f1',
+  Interview:  '#171717',
   Offer:      '#10b981',
   Rejected:   '#ef4444',
   Withdrawn:  '#64748b',
 }
 
-const EMPLOYMENT_COLORS = ['#6366f1', '#8b5cf6', '#f59e0b', '#10b981']
+const EMPLOYMENT_COLORS = ['#171717', '#8b5cf6', '#f59e0b', '#10b981']
 
 const TOOLTIP_STYLE = {
   borderRadius: 8,
@@ -133,8 +133,8 @@ export default function AnalyticsPage() {
       label: 'Total Applications',
       value: summary.totalApplications,
       icon: Briefcase,
-      iconBg: 'bg-indigo-50',
-      iconColor: 'text-indigo-600',
+      iconBg: 'bg-neutral-100',
+      iconColor: 'text-neutral-950',
     },
     {
       label: 'This Month',
@@ -175,8 +175,8 @@ export default function AnalyticsPage() {
       label: 'Interview Conversion',
       value: `${summary.interviewConversionRate}%`,
       icon: Percent,
-      iconBg: 'bg-indigo-50',
-      iconColor: 'text-indigo-600',
+      iconBg: 'bg-neutral-100',
+      iconColor: 'text-neutral-950',
     },
     {
       label: 'Offer Conversion',
@@ -226,7 +226,7 @@ export default function AnalyticsPage() {
                 setFromDate(e.target.value)
               }}
               aria-label="From date"
-              className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
             />
             <span className="text-xs text-slate-400">to</span>
             <input
@@ -237,7 +237,7 @@ export default function AnalyticsPage() {
                 setToDate(e.target.value)
               }}
               aria-label="To date"
-              className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15"
             />
             {(fromDate || toDate) && (
               <Button
@@ -344,7 +344,7 @@ export default function AnalyticsPage() {
                           <Bar
                             dataKey="total"
                             name="Applications"
-                            fill="#6366f1"
+                            fill="#171717"
                             radius={[4, 4, 0, 0]}
                           />
                         </BarChart>
@@ -417,7 +417,7 @@ export default function AnalyticsPage() {
                     <h2 className="text-sm font-semibold text-slate-900">
                       Application-to-Interview Conversion
                     </h2>
-                    <span className="text-xs font-medium text-indigo-600">
+                    <span className="text-xs font-medium text-neutral-950">
                       {summary.interviewConversionRate}% interview rate
                     </span>
                   </div>
@@ -426,8 +426,8 @@ export default function AnalyticsPage() {
                       <AreaChart data={conversionFunnel}>
                         <defs>
                           <linearGradient id="conversionGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#6366f1" stopOpacity={0.2} />
-                            <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                            <stop offset="5%" stopColor="#171717" stopOpacity={0.2} />
+                            <stop offset="95%" stopColor="#171717" stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <CartesianGrid
@@ -453,10 +453,10 @@ export default function AnalyticsPage() {
                           type="monotone"
                           dataKey="count"
                           name="Applications"
-                          stroke="#6366f1"
+                          stroke="#171717"
                           strokeWidth={2}
                           fill="url(#conversionGrad)"
-                          dot={{ fill: '#6366f1', r: 4 }}
+                          dot={{ fill: '#171717', r: 4 }}
                         />
                       </AreaChart>
                     </ResponsiveContainer>

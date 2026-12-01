@@ -159,7 +159,7 @@ export default function InterviewDetailModal({
                 href={interview.meetingLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-indigo-600 hover:underline"
+                className="inline-flex items-center gap-1 font-medium text-neutral-950 hover:underline"
               >
                 Join Meeting <ExternalLink className="h-3.5 w-3.5" />
               </a>
@@ -183,7 +183,7 @@ export default function InterviewDetailModal({
             <Link
               to={`/applications?search=${encodeURIComponent(app.companyName)}`}
               onClick={handleClose}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-950 hover:text-neutral-900 hover:underline"
             >
               <Briefcase className="h-3.5 w-3.5" />
               View {app.companyName} application →

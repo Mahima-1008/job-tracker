@@ -33,9 +33,9 @@ export default function Input({
           id={inputId}
           required={required}
           className={cn(
-            'h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400',
-            'transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20',
-            'disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400',
+            'h-9 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-950 placeholder:text-neutral-400',
+            'transition-colors focus:border-neutral-950 focus:outline-none focus:ring-2 focus:ring-neutral-950/15',
+            'disabled:cursor-not-allowed disabled:bg-neutral-50 disabled:text-neutral-400',
             error && 'border-red-400 focus:border-red-500 focus:ring-red-500/20',
             Icon && 'pl-9',
             className
