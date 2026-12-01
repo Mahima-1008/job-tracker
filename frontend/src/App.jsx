@@ -1,8 +1,9 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import DashboardLayout   from './layouts/DashboardLayout'
 import ProtectedRoute    from './components/auth/ProtectedRoute'
 import PublicOnlyRoute   from './components/auth/PublicOnlyRoute'
+import LandingPage       from './pages/LandingPage'
 import LoginPage         from './pages/LoginPage'
 import RegisterPage      from './pages/RegisterPage'
 import DashboardPage     from './pages/DashboardPage'
@@ -28,8 +29,8 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Root redirects to dashboard (ProtectedRoute handles unauthenticated redirect to /login) */}
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        {/* Public landing page */}
+        <Route path="/" element={<LandingPage />} />
 
         {/* Public auth routes (redirect to /dashboard if already signed in) */}
         <Route element={<PublicOnlyRoute />}>
