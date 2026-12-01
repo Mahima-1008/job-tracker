@@ -8,7 +8,20 @@ import {
 } from '../services/auth.service'
 
 function extractErrorMessage(err, fallback) {
-  return err?.response?.data?.message || err?.message || fallback
+  if (!err?.response) {
+    return 'Unable to connect to the server. Please make sure the backend is running and try again.'
+  }
+
+  const data = err.response.data
+  if (data?.message) {
+    return data.message
+  }
+
+  if (err.response.status >= 500) {
+    return 'Server error. Please try again later.'
+  }
+
+  return err?.message || fallback
 }
 
 export const useAuthStore = create((set) => ({
