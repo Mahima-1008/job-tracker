@@ -139,3 +139,24 @@ See [`API.md`](API.md) for full endpoint documentation and [`SECURITY.md`](SECUR
 1. Import the repository in Vercel with Root Directory set to `frontend` (`frontend/vercel.json` handles SPA routing).
 2. Set `VITE_API_URL=https://<your-render-service>.onrender.com/api` and `VITE_SOCKET_URL=https://<your-render-service>.onrender.com`.
 3. Deploy and verify `GET /api/health` and login cookies over HTTPS.
+
+---
+
+## Installing JobTrack as a Progressive Web App (PWA)
+
+JobTrack is installable as a standalone app with a web app manifest, app icons, an offline fallback page (`/offline.html`), and a service worker that caches only safe static assets (never private API responses or authentication cookies/tokens).
+
+### Desktop (Chrome, Edge, Brave)
+1. Open JobTrack in Chrome, Edge, or Brave (served over `https://` in production or `http://localhost` locally).
+2. Click the **Install App** button in the JobTrack header/navbar (when supported), or click the **Install** icon in the browser's address bar.
+3. Confirm **Install** to add JobTrack to your desktop applications/dock and launch it in standalone mode.
+
+### Mobile (Android — Chrome)
+1. Open JobTrack in Chrome on Android.
+2. Tap **Install App** in the top navigation bar, or open the browser menu (**⋮**) and tap **Add to Home screen** / **Install app**.
+3. Confirm to add the JobTrack icon to your home screen.
+
+### Mobile (iOS / iPadOS — Safari)
+1. Open JobTrack in Safari on iPhone or iPad.
+2. Tap the **Share** button (square with upward arrow) in the Safari toolbar.
+3. Scroll down and tap **Add to Home Screen**, then tap **Add**.

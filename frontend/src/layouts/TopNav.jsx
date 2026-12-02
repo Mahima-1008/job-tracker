@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Menu, Search, ChevronDown, User, Settings, LogOut } from 'lucide-react'
 import { Dropdown, DropdownItem, DropdownSeparator } from '../components/common'
 import NotificationBell from '../components/notifications/NotificationBell'
+import InstallPromptButton from '../components/pwa/InstallPromptButton'
 import { useAuthStore } from '../store/useAuthStore'
 import { getInitials } from '../utils/formatters'
 
@@ -59,8 +60,9 @@ export default function TopNav({ onMenuClick }) {
         </form>
       </div>
 
-      {/* Right: notifications + user menu */}
+      {/* Right: install + notifications + user menu */}
       <div className="flex items-center gap-1 sm:gap-2">
+        <InstallPromptButton />
         <NotificationBell />
 
         {/* User dropdown */}

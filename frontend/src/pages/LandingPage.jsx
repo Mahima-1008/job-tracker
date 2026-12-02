@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useAuthStore } from '../store/useAuthStore'
+import InstallPromptButton from '../components/pwa/InstallPromptButton'
 
 const FEATURES = [
   {
@@ -124,6 +125,7 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <InstallPromptButton className="hidden sm:inline-flex" />
             {isAuthenticated ? (
               <Link
                 to="/dashboard"
